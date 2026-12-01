@@ -69,13 +69,13 @@ local machine configuration do not belong in the overlay.
   ([source](https://github.com/Recol/DLSS-Updater#linux)). Repackages the
   upstream amd64 Flatpak executable with its Flet client for native Gentoo
   use; no Flatpak runtime is installed. Requires glibc and `~amd64`.
-- `games-util/goverlay`: Goverlay 1.9.4 Qt6 GUI for configuring MangoHud,
-  vkBasalt, vkSumi, OptiScaler, Lossless Scaling (`lsfg-vk`), per-game `bgmod`
-  wrappers, and the integrated PasCube Vulkan/CPU benchmark with PascubeDB
-  leaderboard uploads ([source](https://github.com/benjamimgois/goverlay)).
-  Built from source with Lazarus/FPC and replaces the older 1.2 package in
-  GURU. Needs `~amd64` keywording
-  (`metadata/package.accept_keywords/edorp-goverlay`).
+- `games-util/goverlay`: Goverlay 2.0 Qt6 GUI for configuring MangoHud,
+  vkBasalt, vkSumi, vkNemu, OptiScaler, DLSS-NR, HelixSR, Lossless Scaling
+  (`lsfg-vk`), per-game `bgmod` wrappers, and the integrated PasCube
+  Vulkan/CPU benchmark with PascubeDB leaderboard uploads
+  ([source](https://github.com/benjamimgois/goverlay)). Built from source with
+  Lazarus/FPC and replaces the older 1.2 package in GURU. Needs `~amd64`
+  keywording (`metadata/package.accept_keywords/edorp-goverlay`).
 - `app-portage/equery-gui`: graphical front-end for `equery`
   ([source](https://github.com/firesand/equery-gui)).
 - `sys-kernel/kernelsmith`: guided, hardware-aware custom kernel builder with
@@ -145,16 +145,17 @@ local machine configuration do not belong in the overlay.
 - `app-emulation/winboat`: WinBoat 0.9.2 prebuilt Electron app that runs
   Windows apps on Linux via Docker/Podman + FreeRDP
   ([upstream](https://www.winboat.app/)).
-- `media-gfx/opencadstudio`: OpenCADStudio 2026.46, a Rust/iced 2D/3D CAD
+- `media-gfx/opencadstudio`: OpenCADStudio 2026.48, a Rust/iced 2D/3D CAD
   application with DWG/DXF support
   ([source](https://github.com/HakanSeven12/OpenCADStudio)). The ebuild builds
-  from the pinned git tag; Cargo dependencies (crates.io plus the iced and
-  opencadcodec/opencadkernel/opencadgraph git dependencies) are fetched and
-  vendored in `src_unpack` because upstream pins git revisions that the
-  `CRATES` mechanism cannot express. Requires Rust >= 1.92 and `~amd64`
+  from the pinned git tag; Cargo dependencies (crates.io plus git dependencies
+  on the iced, iced_aw, winit and cryoglyph forks and on opencaddocument,
+  opencadgraph, acadrust, ifccad and solidcore) are fetched and vendored in
+  `src_unpack` because upstream pins git revisions that the `CRATES` mechanism
+  cannot express. Requires Rust >= 1.93.1 and `~amd64`
   keywording (`metadata/package.accept_keywords/edorp-opencadstudio`).
 - `media-gfx/photocraft-ai`: PhotoCraft AI 0.23.1 beta 4
-  (`v0.23.1-ai-beta.4`, packaged as `0.23.1_beta4`),
+  (`v0.23.1-ai-beta.4.0.1`, packaged as `0.23.1_beta4_p0_p1`),
   an unofficial community fork of the Rust PhotoCraft image editor with AI
   editing built into the interface
   ([source](https://github.com/BLEZZ0102/photocraft-ai)). Upstream only
@@ -166,7 +167,7 @@ local machine configuration do not belong in the overlay.
   ebuild builds the `ai-main` branch of the
   [firesand fork](https://github.com/firesand/photocraft-ai), which adds
   OpenAI-compatible and ComfyUI image services. See the PhotoCraft AI section.
-- `media-gfx/photon-studio`: Photon Studio 0.1.81, Tenzen Studio's offline image
+- `media-gfx/photon-studio`: Photon Studio 0.1.87, Tenzen Studio's offline image
   editor with layers, retouching and PSD support
   ([upstream](https://tenzen.studio/photon/)). The ebuild extracts the pinned
   Linux x64 Flatpak release and launches its bundled Electron application
@@ -378,10 +379,10 @@ only open and save files under the read and write roots.
 
 ### Plexo
 
-Plexo `1.0.0_rc15` packages upstream `v1.0.0-rc.15`, a release candidate.
+Plexo `1.0.0` packages upstream `v1.0.0`, the first stable release.
 Upstream began publishing native Linux amd64 builds at rc7, so the
 ebuild installs the upstream `amd64` `.deb`, with its own
-bundled Electron `44.4.4`, instead of repacking ARM64 resources onto a
+bundled Electron `44.11.5`, instead of repacking ARM64 resources onto a
 separately downloaded runtime. That repack is no longer possible in any case:
 `rc.7` added the `koffi` native addon, and the ARM64 `.deb` carries only an
 `aarch64` build of it. Requires an amd64/glibc system; musl is not supported.
@@ -389,7 +390,10 @@ Before installation the ebuild verifies the bundle against the upstream
 lockfile and checks that the runtime and every loadable native addon really
 are x86-64. The torrent engine added in `rc.13` ships its native addons
 (`bufferutil`, `utf-8-validate`, `utp-native`, `fs-native-extensions`) for
-every platform; only the glibc `linux-x64` builds are installed.
+every platform; only the glibc `linux-x64` builds are installed. `1.0.0`
+added `@oxc-parser`, a napi-rs addon published as one package per platform;
+the `.deb` carries only its `binding-linux-x64-gnu` package, which the
+verifier checks is x86-64.
 
 ```bash
 sudo cp metadata/package.accept_keywords/edorp-plexo \

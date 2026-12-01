@@ -247,7 +247,7 @@ source = "regex"
 url = "https://tenzen.studio/api/v1/photon/releases/latest"
 regex = '"version":"([0-9]+(?:\.[0-9]+)+)"'
 policy = "review"
-note = "Recheck the Linux x64 Flatpak URL, OSTree commit, bundled Electron/native modules, licenses and native GUI before bumping. On every bump list /dist/models and the native *-licenses directories (app.asar and app.asar.unpacked) for new models or libraries, as 0.1.38 added SAM 2.1, DETR, Depth Anything, libheif and libde265 and 0.1.43 added LaMa and an OpenEXR decoder, and recheck the glibc floor of photon_raw, photon_jxl and build/cli/linux-x64/photon (2.39 since 0.1.43). Validate the generated desktop entry: 0.1.43 added a deprecated X-KDE-RunOnDiscreteGpu key that the ebuild strips."
+note = "Recheck the Linux x64 Flatpak URL, OSTree commit, bundled Electron/native modules, licenses and native GUI before bumping. On every bump list /dist/models and the native *-licenses directories (app.asar and app.asar.unpacked) for new models or libraries, as 0.1.38 added SAM 2.1, DETR, Depth Anything, libheif and libde265 and 0.1.43 added LaMa and an OpenEXR decoder, and recheck the glibc floor of photon_raw, photon_jxl and build/cli/linux-x64/photon (2.35 since 0.1.73; it was 2.39 from 0.1.43 to 0.1.69). Validate the generated desktop entry: 0.1.43 added a deprecated X-KDE-RunOnDiscreteGpu key that the ebuild strips."
 
 # Include stable tags as well as the earlier alpha series; upstream now
 # releases Concat under its original name.
@@ -301,7 +301,7 @@ prefix = "v"
 from_pattern = '-rc\.'
 to_pattern = '_rc'
 policy = "review"
-note = "Check release architectures, portable ASAR resources, and the exact Electron version in package-lock.json; update all distfiles together. List every *.node under app.asar.unpacked: rc.13 added node-gyp-build addons with prebuilds/<platform>-<arch> directories, which src_prepare prunes to linux-x64 and verify-resources.py must know about. rc.15 also ships build/Release copies of bufferutil/utf-8-validate, which node-gyp-build loads before the prebuilds; the validator requires them to be x86-64."
+note = "Check release architectures, portable ASAR resources, and the exact Electron version in package-lock.json; update all distfiles together. List every *.node under app.asar.unpacked: rc.13 added node-gyp-build addons with prebuilds/<platform>-<arch> directories, which src_prepare prunes to linux-x64 and verify-resources.py must know about. rc.15 also ships build/Release copies of bufferutil/utf-8-validate, which node-gyp-build loads before the prebuilds; the validator requires them to be x86-64. 1.0.0 added the napi-rs @oxc-parser addon, published as one npm package per platform; the validator accepts such a family when its *-linux-x64-gnu package holds an x86-64 binary, and any other new layout fails the build until the validator learns it."
 
 # Snapshot packages deliberately use full UTC commit timestamps so multiple
 # commits on the same day cannot be hidden.
