@@ -18,6 +18,10 @@ import sys
 ELF_MAGIC = b"\x7fELF"
 EM_X86_64 = 0x3E
 LINUX_X64_DIRS = ("linux_x64", "linux-x64")
+# napi-rs ships each platform's binary as its own package, such as
+# @oxc-parser/binding-linux-x64-gnu (added in 1.0.0). Only the glibc build
+# counts; a -musl twin would never satisfy a family.
+NAPI_LINUX_X64_SUFFIX = "-linux-x64-gnu"
 
 
 def elf_machine(path):
@@ -80,6 +84,9 @@ def main():
             raise ValueError(f"Native addon is not x86-64: {addon}")
         if addon.parent.name == "Release" and elf_machine(addon) != EM_X86_64:
             raise ValueError(f"Native addon is not x86-64: {addon}")
+        if (addon.parent.name.endswith(NAPI_LINUX_X64_SUFFIX)
+                and elf_machine(addon) != EM_X86_64):
+            raise ValueError(f"Native addon is not x86-64: {addon}")
 
     families = {addon.parent.parent for addon in addons}
     for family in sorted(families):
@@ -95,6 +102,15 @@ def main():
         if family.name == "build" and any(
             elf_machine(build) == EM_X86_64
             for build in (family / "Release").glob("*.node")
+        ):
+            continue
+        # A napi-rs family is satisfied by its glibc linux-x64 package, whose
+        # binary was checked above to be x86-64.
+        if any(
+            elf_machine(build) == EM_X86_64
+            for package in family.iterdir()
+            if package.is_dir() and package.name.endswith(NAPI_LINUX_X64_SUFFIX)
+            for build in package.glob("*.node")
         ):
             continue
         raise ValueError(f"Native addon has no Linux x86-64 build: {family}")

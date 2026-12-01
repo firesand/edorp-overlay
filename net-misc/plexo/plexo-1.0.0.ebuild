@@ -8,7 +8,7 @@ inherit desktop pax-utils python-any-r1 unpacker xdg
 
 MY_PV="$(ver_rs 3 - 4 .)"
 # The Electron revision upstream bundles, as pinned in package-lock.json.
-ELECTRON_PV="44.4.4"
+ELECTRON_PV="44.11.5"
 
 DESCRIPTION="Download manager using multiple network connections in parallel"
 HOMEPAGE="https://github.com/anmolkapil/plexo"
@@ -137,7 +137,7 @@ src_install() {
 
 pkg_postinst() {
 	xdg_pkg_postinst
-	elog "Plexo is a release candidate, packaged with Electron ${ELECTRON_PV}."
+	elog "Plexo is packaged with Electron ${ELECTRON_PV}."
 	elog "The Chromium sandbox requires unprivileged user namespaces."
 	elog "Each selected network needs a working route to the download server;"
 	elog "combined throughput depends on your routes and the remote server."
