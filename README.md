@@ -69,13 +69,13 @@ local machine configuration do not belong in the overlay.
   ([source](https://github.com/Recol/DLSS-Updater#linux)). Repackages the
   upstream amd64 Flatpak executable with its Flet client for native Gentoo
   use; no Flatpak runtime is installed. Requires glibc and `~amd64`.
-- `games-util/goverlay`: Goverlay 1.9.4 Qt6 GUI for configuring MangoHud,
-  vkBasalt, vkSumi, OptiScaler, Lossless Scaling (`lsfg-vk`), per-game `bgmod`
-  wrappers, and the integrated PasCube Vulkan/CPU benchmark with PascubeDB
-  leaderboard uploads ([source](https://github.com/benjamimgois/goverlay)).
-  Built from source with Lazarus/FPC and replaces the older 1.2 package in
-  GURU. Needs `~amd64` keywording
-  (`metadata/package.accept_keywords/edorp-goverlay`).
+- `games-util/goverlay`: Goverlay 2.0 Qt6 GUI for configuring MangoHud,
+  vkBasalt, vkSumi, vkNemu, OptiScaler, DLSS-NR, HelixSR, Lossless Scaling
+  (`lsfg-vk`), per-game `bgmod` wrappers, and the integrated PasCube
+  Vulkan/CPU benchmark with PascubeDB leaderboard uploads
+  ([source](https://github.com/benjamimgois/goverlay)). Built from source with
+  Lazarus/FPC and replaces the older 1.2 package in GURU. Needs `~amd64`
+  keywording (`metadata/package.accept_keywords/edorp-goverlay`).
 - `app-portage/equery-gui`: graphical front-end for `equery`
   ([source](https://github.com/firesand/equery-gui)).
 - `sys-kernel/kernelsmith`: guided, hardware-aware custom kernel builder with
@@ -145,7 +145,7 @@ local machine configuration do not belong in the overlay.
 - `app-emulation/winboat`: WinBoat 0.9.2 prebuilt Electron app that runs
   Windows apps on Linux via Docker/Podman + FreeRDP
   ([upstream](https://www.winboat.app/)).
-- `media-gfx/opencadstudio`: OpenCADStudio 2026.46, a Rust/iced 2D/3D CAD
+- `media-gfx/opencadstudio`: OpenCADStudio 2026.47, a Rust/iced 2D/3D CAD
   application with DWG/DXF support
   ([source](https://github.com/HakanSeven12/OpenCADStudio)). The ebuild builds
   from the pinned git tag; Cargo dependencies (crates.io plus the iced and
@@ -153,8 +153,8 @@ local machine configuration do not belong in the overlay.
   vendored in `src_unpack` because upstream pins git revisions that the
   `CRATES` mechanism cannot express. Requires Rust >= 1.92 and `~amd64`
   keywording (`metadata/package.accept_keywords/edorp-opencadstudio`).
-- `media-gfx/photocraft-ai`: PhotoCraft AI 0.23.1 beta 4
-  (`v0.23.1-ai-beta.4`, packaged as `0.23.1_beta4`),
+- `media-gfx/photocraft-ai`: PhotoCraft AI 0.23.1 beta 4.0.1
+  (`v0.23.1-ai-beta.4.0.1`, packaged as `0.23.1_beta4_p0_p1`),
   an unofficial community fork of the Rust PhotoCraft image editor with AI
   editing built into the interface
   ([source](https://github.com/BLEZZ0102/photocraft-ai)). Upstream only
@@ -166,7 +166,7 @@ local machine configuration do not belong in the overlay.
   ebuild builds the `ai-main` branch of the
   [firesand fork](https://github.com/firesand/photocraft-ai), which adds
   OpenAI-compatible and ComfyUI image services. See the PhotoCraft AI section.
-- `media-gfx/photon-studio`: Photon Studio 0.1.81, Tenzen Studio's offline image
+- `media-gfx/photon-studio`: Photon Studio 0.1.84, Tenzen Studio's offline image
   editor with layers, retouching and PSD support
   ([upstream](https://tenzen.studio/photon/)). The ebuild extracts the pinned
   Linux x64 Flatpak release and launches its bundled Electron application

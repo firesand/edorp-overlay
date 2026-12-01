@@ -1786,3 +1786,15 @@ local `PORTAGE_TMPDIR`.
   - `media-video/wolfcut`: `0.2.11` -> `0.2.12` (Concat `v0.2.12`, FFmpeg ABI `60.62.62`, max `GLIBC_2.35`, added `beat-this/LICENSE` doc install).
   - `net-analyzer/bettercap`: `2.41.7` -> `2.42.0` (refreshed `EGO_SUM`, rebased `portage-managed-caplets` patch, caplets snapshot unchanged).
   - `net-im/zapfast`: `0.21.1` -> `0.21.3` (refreshed `CRATES` & `GIT_CRATES` including `oxidezap/whatsapp-rust`, added `WTFPL-2 public-domain` for `sqlcipher-src`).
+
+## Upstream audit (2026-11-27)
+
+- Updated all 8 upstream deltas (zero held items):
+  - `app-misc/chatgpt-desktop`: `26.1117.41037` -> `26.1120.50957` (`amd64` & `arm64`, max `GLIBC_2.28`, `resources/native/*.node` NEEDED & `cua_node` packages unchanged).
+  - `app-misc/comfy-desktop`: `1.2.1` -> `1.2.2` (`BUILD_ID="261125wtbx8bz4v"`, SHA512 matched ToDesktop feed, max `GLIBC_2.28`).
+  - `app-misc/grok-bot`: `1.2.3` -> `1.3.0` (`GROK_BOT_BUILD="bfb372966cec77c6ec2750957965f2a2268da17d"`, `amd64` & `arm64` SHA256s matched APT index, max `GLIBC_2.34`, tested both `USE=""` and `USE="apparmor suid"`).
+  - `app-misc/unsloth-desktop`: `0.1.922_beta` -> `0.1.925_beta` (`amd64` SHA256 matched GitHub release digest, max `GLIBC_2.34`, same 14-file layout).
+  - `games-util/goverlay`: `1.9.4` -> `2.0` (dropped now-upstream `data/*.png` Makefile sed backport; added `goverlay-2.0-isolate-bgmod-master-in-tests.patch` so `FindMasterBGModDir` honors `GOVERLAY_TEST=1` during `logic_tests` when an older host `/usr/libexec/bgmod` is installed; all `logic_tests`, desktop, AppStream, and `scanelf` checks passed).
+  - `media-gfx/opencadstudio`: `2026.46` -> `2026.47` (`v2026.47`, hunspell patch & vendor SPDX licenses unchanged, desktop/AppStream/`--help` verified).
+  - `media-gfx/photocraft-ai`: `0.23.1_beta4` -> `0.23.1_beta4_p0_p1` (`v0.23.1-ai-beta.4.0.1`, commit `a44e5baa1b3289af9f575692d6f369ef2b9fc9ea`, 895 `CRATES`, 106 `GIT_CRATES`; unified `craft-develop`/`craft-develop-model` onto `craft-libs` `3656e8aa` to avoid Cargo offline path lockfile collision with `craft-cms`, as the two commits differ only in doc comments/tests for `develop*`; `photocraft-cli --version` verified).
+  - `media-gfx/photon-studio`: `0.1.81` -> `0.1.84` (`FLATPAK_COMMIT="e19c74fa356445e8fd015977f925fe39301dcafb9e2c5e96e8a5d4eda610079e"`, OSTree fsck 601/601 OK, max `GLIBC_2.35`, `dist/models` & `*-licenses` unchanged).

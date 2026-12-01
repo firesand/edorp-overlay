@@ -30,10 +30,7 @@ DEPEND="
 "
 RDEPEND="
 	${DEPEND}
-	|| (
-		app-arch/7zip
-		app-arch/p7zip
-	)
+	app-arch/7zip
 	dev-vcs/git
 	games-util/mangohud
 	media-libs/fontconfig
@@ -51,6 +48,10 @@ BDEPEND="
 	>=dev-lang/lazarus-3.0[qt6]
 "
 
+PATCHES=(
+	"${FILESDIR}/${P}-isolate-bgmod-master-in-tests.patch"
+)
+
 src_prepare() {
 	default
 
@@ -65,11 +66,9 @@ src_prepare() {
 		-e 's#<StripSymbols Value="True"/>#<StripSymbols Value="False"/>#' \
 		goverlay.lpi || die
 
-	# Allow passing our FPC wrapper to bgmod and bgmod-uninstaller targets,
-	# and backport the missing top-level data/*.png install rule from main.
+	# Allow passing our FPC wrapper to bgmod and bgmod-uninstaller targets.
 	sed -i \
 		-e 's/\tfpc /\t$(FPC) /g' \
-		-e '/install -d $(DESTDIR)$(prefix)$(datadir)\/goverlay\/data\/icons/i\\tinstall -d $(DESTDIR)$(prefix)$(datadir)/goverlay/data\n\tcp data/*.png $(DESTDIR)$(prefix)$(datadir)/goverlay/data/' \
 		Makefile || die
 
 	# Terminate the Desktop Entry Keywords list with a semicolon.
