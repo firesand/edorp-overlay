@@ -27,8 +27,10 @@ S="${WORKDIR}"
 # identifiers are unchanged. 0.2.8 also dropped LICENSE-EXCEPTIONS.md.
 # 0.2.10 added DeepFilterNet3 (MIT OR Apache-2.0) and Spleeter (MIT) notices.
 # 0.2.12 added Beat This! small0 (MIT) beat-detection model notice.
+# 0.2.13 compiles in Bungee and Eigen (MPL-2.0) and PFFFT, whose FFTPACK
+# licence is a BSD-style three-clause licence covered by BSD.
 # The bundled FFmpeg reports GPL-3+, without --enable-nonfree.
-LICENSE="AGPL-3+ Apache-2.0 BSD BSD-2 GPL-3 GPL-3+ ISC MIT OFL-1.1 Unsplash"
+LICENSE="AGPL-3+ Apache-2.0 BSD BSD-2 GPL-3 GPL-3+ ISC MIT MPL-2.0 OFL-1.1 Unsplash"
 SLOT="0"
 KEYWORDS="-* ~amd64"
 IUSE="+system-ffmpeg"
@@ -90,6 +92,13 @@ src_install() {
 	dodoc "${MY_S}"/src/crates/concat-speech/assets/deepfilternet3/LICENSE-{APACHE,MIT}
 	docinto beat-this
 	dodoc "${MY_S}"/src/crates/concat-speech/assets/beat-this/LICENSE
+	# 0.2.13's time stretcher. PFFFT keeps its licence in the head of pffft.c.
+	local stretch="${MY_S}"/src/crates/concat-stretch/third_party
+	sed -n '1,/\*\//p' "${stretch}"/pffft/pffft.c > "${T}"/LICENSE.pffft || die
+	docinto concat-stretch
+	dodoc "${stretch}"/README.md "${T}"/LICENSE.pffft
+	newdoc "${stretch}"/bungee/LICENSE LICENSE.bungee
+	newdoc "${stretch}"/eigen/COPYING.MPL2 COPYING.MPL2.eigen
 }
 
 pkg_postinst() {
