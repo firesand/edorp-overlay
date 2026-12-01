@@ -3,8 +3,10 @@
 
 EAPI=8
 
-# iced (git dependency) declares rust-version 1.92
-RUST_MIN_VER="1.92.0"
+# The release build needs the 1.92 that iced (git dependency) declares, but
+# serial_test 4 declares 1.93.1. It is only a dev-dependency, yet cargo vendor
+# copies it and the cargo QA check reads every vendored Cargo.toml.
+RUST_MIN_VER="1.93.1"
 
 inherit cargo desktop git-r3 optfeature xdg
 
