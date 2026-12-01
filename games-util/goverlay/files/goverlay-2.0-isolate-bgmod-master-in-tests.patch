@@ -1,0 +1,48 @@
+During logic_tests, test_isolation sets GOVERLAY_TEST=1 and points HOME
+at a temporary sandbox directory. Without honoring GOVERLAY_TEST=1 in
+FindMasterBGModDir, any already-installed /usr/libexec/bgmod on the host
+takes precedence over the isolated user template cache and causes bgmod
+to overwrite and re-exec itself with the host binary during tests.
+
+--- a/bgmod.lpr
++++ b/bgmod.lpr
+@@ -2954,6 +2954,18 @@ begin
+     end;
+   end;
+ 
++  if GetEnvironmentVariable('GOVERLAY_TEST') = '1' then
++  begin
++    CandDir := IncludeTrailingPathDelimiter(DataHome) + 'goverlay/bgmod/';
++    if FileExists(CandDir + 'bgmod') and
++       ((CleanRunningDir = '') or (ExpandFileName(CandDir) <> ExpandFileName(CleanRunningDir))) then
++    begin
++      Result := CandDir;
++      Exit;
++    end;
++    Exit;
++  end;
++
+   // 1. System packages
+   Candidates[0] := '/usr/libexec/goverlay/';
+   Candidates[1] := '/usr/local/libexec/goverlay/';
+--- a/bgmod_resources.pas
++++ b/bgmod_resources.pas
+@@ -991,6 +991,18 @@ begin
+   if DataHome = '' then
+     DataHome := IncludeTrailingPathDelimiter(HomeDir) + '.local/share';
+ 
++  if GetEnvironmentVariable('GOVERLAY_TEST') = '1' then
++  begin
++    CandDir := IncludeTrailingPathDelimiter(DataHome) + 'goverlay/bgmod/';
++    if FileExists(CandDir + 'bgmod') and
++       ((CleanRunningDir = '') or (ExpandFileName(CandDir) <> ExpandFileName(CleanRunningDir))) then
++    begin
++      Result := CandDir;
++      Exit;
++    end;
++    Exit;
++  end;
++
+   // 1. System packages
+   Candidates[0] := '/usr/libexec/goverlay/';
+   Candidates[1] := '/usr/local/libexec/goverlay/';

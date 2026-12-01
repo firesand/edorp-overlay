@@ -1786,3 +1786,38 @@ local `PORTAGE_TMPDIR`.
   - `media-video/wolfcut`: `0.2.11` -> `0.2.12` (Concat `v0.2.12`, FFmpeg ABI `60.62.62`, max `GLIBC_2.35`, added `beat-this/LICENSE` doc install).
   - `net-analyzer/bettercap`: `2.41.7` -> `2.42.0` (refreshed `EGO_SUM`, rebased `portage-managed-caplets` patch, caplets snapshot unchanged).
   - `net-im/zapfast`: `0.21.1` -> `0.21.3` (refreshed `CRATES` & `GIT_CRATES` including `oxidezap/whatsapp-rust`, added `WTFPL-2 public-domain` for `sqlcipher-src`).
+
+## Upstream audit (2026-11-27)
+
+- Updated all 8 upstream deltas (zero held items):
+  - `app-misc/chatgpt-desktop`: `26.1117.41037` -> `26.1120.50957` (`amd64` & `arm64`, max `GLIBC_2.28`, `resources/native/*.node` NEEDED & `cua_node` packages unchanged).
+  - `app-misc/comfy-desktop`: `1.2.1` -> `1.2.2` (`BUILD_ID="261125wtbx8bz4v"`, SHA512 matched ToDesktop feed, max `GLIBC_2.28`).
+  - `app-misc/grok-bot`: `1.2.3` -> `1.3.0` (`GROK_BOT_BUILD="bfb372966cec77c6ec2750957965f2a2268da17d"`, `amd64` & `arm64` SHA256s matched APT index, max `GLIBC_2.34`, tested both `USE=""` and `USE="apparmor suid"`).
+  - `app-misc/unsloth-desktop`: `0.1.922_beta` -> `0.1.925_beta` (`amd64` SHA256 matched GitHub release digest, max `GLIBC_2.34`, same 14-file layout).
+  - `games-util/goverlay`: `1.9.4` -> `2.0` (dropped now-upstream `data/*.png` Makefile sed backport; added `goverlay-2.0-isolate-bgmod-master-in-tests.patch` so `FindMasterBGModDir` honors `GOVERLAY_TEST=1` during `logic_tests` when an older host `/usr/libexec/bgmod` is installed; all `logic_tests`, desktop, AppStream, and `scanelf` checks passed).
+  - `media-gfx/opencadstudio`: `2026.46` -> `2026.47` (`v2026.47`, hunspell patch & vendor SPDX licenses unchanged, desktop/AppStream/`--help` verified).
+  - `media-gfx/photocraft-ai`: `0.23.1_beta4` -> `0.23.1_beta4_p0_p1` (`v0.23.1-ai-beta.4.0.1`, commit `a44e5baa1b3289af9f575692d6f369ef2b9fc9ea`, 895 `CRATES`, 106 `GIT_CRATES`; unified `craft-develop`/`craft-develop-model` onto `craft-libs` `3656e8aa` to avoid Cargo offline path lockfile collision with `craft-cms`, as the two commits differ only in doc comments/tests for `develop*`; `photocraft-cli --version` verified).
+  - `media-gfx/photon-studio`: `0.1.81` -> `0.1.84` (`FLATPAK_COMMIT="e19c74fa356445e8fd015977f925fe39301dcafb9e2c5e96e8a5d4eda610079e"`, OSTree fsck 601/601 OK, max `GLIBC_2.35`, `dist/models` & `*-licenses` unchanged).
+
+## Upstream audit (2026-12-01)
+
+- The 2026-11-27 audit above was never committed: its 27 changed files sat
+  uncommitted directly on `main` in the live checkout, the third audit in a row
+  left unpushed. They were preserved as WIP commit `0a3da6e` on branch
+  `upstream-updates-2026-11-27` (pushed, left untouched) and `main` stayed at
+  `c196ded`. Three of its eight bumps were still the newest release and were
+  carried over (`chatgpt-desktop`, `goverlay`, `photocraft-ai`); the other five
+  had been superseded and were bumped again from `main`'s versions.
+- Updated all 12 upstream deltas (zero held items) on branch
+  `claude/upstream-updates-2026-12-01`:
+  - `app-misc/chatgpt-desktop`: `26.1117.41037` -> `26.1120.50957` (carried from `0a3da6e`).
+  - `app-misc/comfy-desktop`: `1.2.1` -> `1.2.3` (`BUILD_ID="261201obhz5ydeo"`, SHA512 matched ToDesktop feed, max `GLIBC_2.28`, external NEEDED unchanged).
+  - `app-misc/grok-bot`: `1.2.3` -> `1.4.0` (`GROK_BOT_BUILD="8ef34a36b025f83373979ccacad03c8db4a01324"`, `amd64` & `arm64` SHA256s matched APT index, max `GLIBC_2.34` on both arches, external NEEDED unchanged).
+  - `app-misc/unsloth-desktop`: `0.1.922_beta` -> `0.1.926_beta` (SHA256 matched GitHub release digest, max `GLIBC_2.34`).
+  - `games-util/goverlay`: `1.9.4` -> `2.0` (carried; the newest 2026-11-26 log ended in "EThread: Failed to create new thread", make Error 217, a transient host resource failure: a rebuild with tests passed with 0 failures and 0 errors).
+  - `media-gfx/opencadstudio`: `2026.46` -> `2026.48` (`v2026.48`, 1852 upstream commits; iced moved from `iced-rs/iced` to the `HakanSeven12/iced` fork, `opencadkernel` was dropped and `solidcore` (Apache-2.0, see upstream's new `THIRD_PARTY.md`) added; hunspell patch applies with offsets; the vendored SPDX set needs no new LICENSE entry (`self_cell` is `Apache-2.0 OR GPL-2.0-only`); the new dev-dependency `serial_test` 4 declares rust-version 1.93.1, so `RUST_MIN_VER` went `1.92.0` -> `1.93.1` in both `2026.48` and `9999` to satisfy ::gentoo's `60cargo-eclass` QA check, which reads every vendored Cargo.toml and is fatal from EAPI 9; desktop entry, AppStream and `--help` verified).
+  - `media-gfx/photocraft-ai`: `0.23.1_beta4` -> `0.23.1_beta4_p0_p1` (carried; see the 2026-11-27 entry).
+  - `media-gfx/photon-studio`: `0.1.81` -> `0.1.87` (`FLATPAK_COMMIT="4723340113970fef42dc5844ea4b83827fa48c0b83cba41f3bf356485a614fab"`, OSTree fsck OK, Electron `44.5.1` unchanged, `dist/models`, `*-licenses` and desktop entry unchanged, max `GLIBC_2.35`, NEEDED of the three changed native binaries unchanged, smoke launch OK). The watcher note's "2.39" floor was stale since `0.1.73` and now says 2.35.
+  - `media-video/wolfcut`: `0.2.12` -> `0.2.13` (deb matched `SHA256SUMS` and GitHub digest; `0.2.13` statically links the Bungee time stretcher with Eigen (MPL-2.0) and PFFFT (FFTPACK licence, BSD-style), so LICENSE gained `MPL-2.0` and the three notices install under `concat-stretch/`; all 90 FFmpeg imports resolve against `ffmpeg-8.1.3`, max `GLIBC_2.35`).
+  - `net-misc/plexo`: `1.0.0_rc15` -> `1.0.0` (first stable; `ELECTRON_PV` `44.4.4` -> `44.11.5`; `verify-resources.py` false-failed on the new napi-rs `@oxc-parser` addon, published as one npm package per platform, and now accepts a family whose `*-linux-x64-gnu` package holds an x86-64 binary; negative-tested with fixtures; bundle max `GLIBC_2.25` under the declared 2.28).
+  - `net-wireless/hcxdumptool` & `net-wireless/hcxtools`: `8.0.0` -> `8.1.0` (hcxtools elog: 802.11r WPA*03/WPA*04 lines, now including key version 2, need `>=app-crypt/hashcat-8.1.0`, which ::gentoo does not have yet; the profile directory moved to `~/.local/share/hcxtools`; `whoismac` was removed).
