@@ -1879,3 +1879,10 @@ local `PORTAGE_TMPDIR`.
   action running `grok dashboard`), installed via `domenu`, with `xdg`
   inherited and `xdg_pkg_postinst` called from the custom `pkg_postinst`.
   Launched from the menu it starts in `$HOME`.
+  Renamed to "Grok Build CLI" the same day: Cursor 3.32.25's own
+  `cursor.desktop` (gentoo-zh `app-editors/cursor`) is already `Name=Grok Build`,
+  and that IS the Grok Build desktop app (same deb as
+  api2.cursor.sh/updates/download/golden/linux-x64-deb/cursor/latest). On the
+  user's host a 2026-03 override `~/.local/share/applications/cursor.desktop`
+  (Name=Cursor, runs ~/.local/bin/cursor-wayland) hides the system entry, so
+  the menu shows "Cursor".

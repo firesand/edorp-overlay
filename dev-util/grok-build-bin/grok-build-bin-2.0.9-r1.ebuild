@@ -97,7 +97,7 @@ pkg_postinst() {
 	xdg_pkg_postinst
 
 	elog "Run 'grok' (or 'agent') and sign in with a SpaceXSI account, or set XAI_API_KEY."
-	elog "The 'Grok Build' menu entry opens it in a terminal in your home folder;"
+	elog "The 'Grok Build CLI' menu entry opens it in a terminal in your home folder;"
 	elog "run 'grok' inside a project folder to work on that project instead."
 	elog "The first launch unpacks a ~410 MiB Node and Deno runtime into ~/.grok/runtime."
 	elog

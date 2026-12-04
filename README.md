@@ -209,9 +209,10 @@ local machine configuration do not belong in the overlay.
   ([product page](https://grok.com/product/build),
   [docs](https://docs.grok.com/build/overview)). Installs the vendor's static
   `amd64`/`arm64` binary from the "unified" feed that its `install.sh` uses, as
-  `/usr/bin/agent-host` with `grok` and `agent` links, plus a "Grok Build"
+  `/usr/bin/agent-host` with `grok` and `agent` links, plus a "Grok Build CLI"
   menu entry that opens `grok` in the desktop's default terminal (upstream
-  ships no desktop entry or icon, so it uses `utilities-terminal`).
+  ships no desktop entry or icon, so it uses `utilities-terminal`). The plain
+  "Grok Build" entry belongs to the desktop app, `app-editors/cursor`.
   `/etc/grok/requirements.toml` turns off its update check at launch, so
   Portage stays the updater. The first launch unpacks a ~410 MiB Node and
   Deno runtime into `~/.grok/runtime`. Proprietary: needs `~amd64` keywording

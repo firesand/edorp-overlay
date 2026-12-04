@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=Grok Build
-GenericName=AI Coding Agent
+Name=Grok Build CLI
+GenericName=Terminal Coding Agent
 Comment=Run SpaceXAI's Grok Build coding agent in a terminal
 Exec=grok
 Icon=utilities-terminal
