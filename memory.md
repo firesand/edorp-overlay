@@ -1821,3 +1821,54 @@ local `PORTAGE_TMPDIR`.
   - `media-video/wolfcut`: `0.2.12` -> `0.2.13` (deb matched `SHA256SUMS` and GitHub digest; `0.2.13` statically links the Bungee time stretcher with Eigen (MPL-2.0) and PFFFT (FFTPACK licence, BSD-style), so LICENSE gained `MPL-2.0` and the three notices install under `concat-stretch/`; all 90 FFmpeg imports resolve against `ffmpeg-8.1.3`, max `GLIBC_2.35`).
   - `net-misc/plexo`: `1.0.0_rc15` -> `1.0.0` (first stable; `ELECTRON_PV` `44.4.4` -> `44.11.5`; `verify-resources.py` false-failed on the new napi-rs `@oxc-parser` addon, published as one npm package per platform, and now accepts a family whose `*-linux-x64-gnu` package holds an x86-64 binary; negative-tested with fixtures; bundle max `GLIBC_2.25` under the declared 2.28).
   - `net-wireless/hcxdumptool` & `net-wireless/hcxtools`: `8.0.0` -> `8.1.0` (hcxtools elog: 802.11r WPA*03/WPA*04 lines, now including key version 2, need `>=app-crypt/hashcat-8.1.0`, which ::gentoo does not have yet; the profile directory moved to `~/.local/share/hcxtools`; `whoismac` was removed).
+
+## New package: dev-util/grok-build-bin (2026-12-04)
+
+- Added `dev-util/grok-build-bin` `2.0.9` (new `dev-util` category) for
+  https://grok.com/product/build. "Grok Build" is two products on Linux: the
+  `grok` terminal agent (packaged here) and a desktop app that is literally
+  the Cursor editor (`cursor_3.32.25_amd64.deb` from api2.cursor.sh, already
+  gentoo-zh `app-editors/cursor`), which was not packaged.
+- Feed: `install.sh` (grok.com/product/build/install.sh = x.ai/cli/unified/install.sh)
+  reads `https://x.ai/cli/unified/latest` (plain semver, GCS fallback
+  `storage.googleapis.com/grok-build-public-artifacts/cli/unified`) and fetches
+  `agent-host-<ver>-linux-{x86_64,aarch64}[.zst|.gz]` plus `.sha256`. The
+  `.sha256` covers the DECOMPRESSED binary; both arches matched for 2.0.9
+  (`4a7e09e9...`, `d2bb3d5c...`). arm64 is checksum- and `file`-verified only,
+  never executed. Alpha feed: `cli/unified-alpha` (2.0.12 on this date).
+- Overlaps: gentoo-zh `dev-util/grok-build-bin` 1.0.98 packages the NATIVE
+  build (`x.ai/cli/grok-<ver>-*`; `x.ai/cli/stable` says 1.0.100, the old
+  `x.ai/cli/latest` is gone). The unified 2.0.9 prints
+  `grok 2.0.9 (a43f92cc35ed, public 1.0.100) [unified]`. EDORP's 2.x wins on
+  version, which the overlap policy allows. GURU `dev-util/grok-build` 1.0.45 builds the
+  Apache-2.0 GitHub tree (last synced 2026-09-29) and is blocked
+  (`!dev-util/grok-build`): both install `/usr/bin/grok` and `agent`.
+- Licence: the unified build bundles Cursor's private
+  `@anysphere/agent-cli-runtime`, so `all-rights-reserved` with
+  `bindist mirror strip`, not the GitHub repo's Apache-2.0.
+- `agent-host` is static-pie (no NEEDED). Its first launch (or
+  `grok local-admission unpack`) extracts ~410 MiB into
+  `~/.grok/runtime/<hash>/`: node 22.23.3, deno 2.9.6, cursor-worker, rg and
+  `.node` addons needing libstdc++, libgcc_s, libz and max GLIBC_2.28. That
+  sets RDEPEND (`virtual/zlib`, glibc >= 2.28). The binary dir is never
+  written, so a root-owned `/usr/bin` install works.
+- Auto-update: with no user `config.toml`, 2.0.9 refuses to update at all
+  ("config defines no custom channel with binary = agent-host"). With the
+  channel table `install.sh` writes, `grok about` shows the feed's latest.
+  The unsigned `/etc/grok/requirements.toml` with `[cli] auto_update = false`
+  turns that into `Latest disabled`. VERIFIED without root by binding a file
+  over `/etc/grok` in a `bwrap --unshare-user --tmpfs /` synthetic root (the
+  static binary needs only /usr, /proc, /dev and a few /etc files for TLS and
+  DNS). An explicit `grok update --check` still works. A real
+  `grok update --force-reinstall` (vendor config present) downloads into
+  `~/.grok/downloads/` plus a `~/.grok/bin/agent-host` link, creates nothing
+  in `~/.local/bin`, leaves config.toml alone, and prints "The Grok you ran,
+  <path>, is a separate copy this doesn't update. Remove it".
+- `zstd FILE` silently IGNORES symlinked inputs ("is a symbolic link,
+  ignoring", exit 1, hidden by `-q`), and Portage's build-time DISTDIR is all
+  symlinks: decompress from stdin (`zstd -d < "${DISTDIR}/x.zst" > out`).
+- Completions come from `grok completions {bash,fish,zsh}` at build time:
+  0.05 s, offline (`unshare -rn`), fine under `chrt --batch` + nice 19 +
+  RLIMIT_NICE=0. Each run writes `docs/` and `logs/` into `$GROK_HOME`, so
+  the ebuild points HOME/GROK_HOME at `${T}`. The function is `_grok`
+  whatever argv[0] is.
