@@ -205,6 +205,19 @@ local machine configuration do not belong in the overlay.
   `metadata/package.license/edorp-grok-bot`) and an eligible Cursor or SuperGrok
   account. `USE=suid` installs the setuid Chromium sandbox helper and
   `USE=apparmor` the vendor's profile.
+- `dev-util/grok-build-bin`: Grok Build 2.0.9, SpaceXAI's terminal coding agent
+  ([product page](https://grok.com/product/build),
+  [docs](https://docs.grok.com/build/overview)). Installs the vendor's static
+  `amd64`/`arm64` binary from the "unified" feed that its `install.sh` uses, as
+  `/usr/bin/agent-host` with `grok` and `agent` links.
+  `/etc/grok/requirements.toml` turns off its update check at launch, so
+  Portage stays the updater. The first launch unpacks a ~410 MiB Node and
+  Deno runtime into `~/.grok/runtime`. Proprietary: needs `~amd64` keywording
+  and an `all-rights-reserved` licence entry
+  (`metadata/package.accept_keywords/edorp-grok-build-bin`,
+  `metadata/package.license/edorp-grok-build-bin`), plus a SpaceXSI account
+  or `XAI_API_KEY`. The Grok Build desktop app is the Cursor editor, which
+  gentoo-zh packages as `app-editors/cursor`.
 - `app-misc/unsloth-desktop`: Unsloth Desktop (beta), a Tauri app for running
   and training LLMs and diffusion models locally
   ([upstream](https://unsloth.ai/docs/desktop)). Only the desktop shell is
@@ -231,12 +244,12 @@ local machine configuration do not belong in the overlay.
 ### Packages shared with other overlays
 
 A few EDORP packages use the same category and name as ebuilds in other
-repositories: `app-misc/claude-desktop` and `app-misc/chatgpt-desktop`
-(gentoo-zh), and `gui-apps/walker` and `games-util/goverlay` (GURU, where GURU
-carries older releases lacking the Rust rewrite or the integrated PasCube
-benchmark and `bgmod` wrapper). That is deliberate and needs no per-version
-pinning, because Portage compares versions across all repositories before it
-looks at priority:
+repositories: `app-misc/claude-desktop`, `app-misc/chatgpt-desktop` and
+`dev-util/grok-build-bin` (gentoo-zh), and `gui-apps/walker` and
+`games-util/goverlay` (GURU, where GURU carries older releases lacking the Rust
+rewrite or the integrated PasCube benchmark and `bgmod` wrapper). That is
+deliberate and needs no per-version pinning, because Portage compares versions
+across all repositories before it looks at priority:
 
 - When EDORP carries the newer version, `emerge -u` moves an existing
   gentoo-zh or GURU install over to EDORP's ebuild. When the other overlay
@@ -256,6 +269,14 @@ echo "app-misc/chatgpt-desktop::edorp" | sudo tee -a \
 
 Portage then resolves to the other overlay's ebuild, as a downgrade if a newer
 EDORP build is already installed.
+
+`dev-util/grok-build-bin` shares more than a name. gentoo-zh's ebuild installs
+the vendor's native `grok` build from `https://x.ai/cli/grok-<version>-*`
+(1.0.98 at the time of writing). EDORP's installs the 2.x unified build, which
+adds Cursor's agent harness and is what `install.sh` installs today, so EDORP's
+version wins. Both provide `/usr/bin/grok` and `/etc/grok/requirements.toml`.
+GURU's `dev-util/grok-build` builds the open-source 1.0.x tree and installs the
+same commands, so EDORP's package blocks it.
 
 ### DLSS Updater
 

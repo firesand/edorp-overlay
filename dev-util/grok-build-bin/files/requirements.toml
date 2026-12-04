@@ -1,0 +1,7 @@
+# Installed by dev-util/grok-build-bin from the EDORP overlay.
+#
+# requirements.toml is Grok Build's admin layer: keys set here override
+# ~/.grok/config.toml, GROK_CONFIG, the environment and the command line.
+# Portage manages the grok binary, so keep the update check at launch off.
+[cli]
+auto_update = false

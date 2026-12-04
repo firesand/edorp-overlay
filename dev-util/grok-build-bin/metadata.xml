@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>edohikmahtiar@me.com</email>
+		<name>Edo Hikmahtiar</name>
+	</maintainer>
+	<longdescription lang="en">
+		Grok Build is SpaceXAI's terminal coding agent. This package installs
+		the vendor's prebuilt "unified" build, which pairs the Grok Build TUI
+		with Cursor's agent harness, as the grok and agent commands. It needs
+		a SpaceXSI account or an xAI API key.
+	</longdescription>
+	<upstream>
+		<doc lang="en">https://docs.grok.com/build/overview</doc>
+		<changelog>https://grok.com/product/build/changelog</changelog>
+	</upstream>
+</pkgmetadata>
