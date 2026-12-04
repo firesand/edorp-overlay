@@ -1872,3 +1872,10 @@ local `PORTAGE_TMPDIR`.
   RLIMIT_NICE=0. Each run writes `docs/` and `logs/` into `$GROK_HOME`, so
   the ebuild points HOME/GROK_HOME at `${T}`. The function is `_grok`
   whatever argv[0] is.
+- 2026-12-04, `2.0.9-r1`: after PR #44 merged, the user noticed nothing in the
+  KDE menu (it is a CLI; upstream ships no .desktop or icon). Added
+  `files/grok-build.desktop` (`Exec=grok`, `Terminal=true`,
+  `Icon=utilities-terminal`, Development category, an "Agent Dashboard"
+  action running `grok dashboard`), installed via `domenu`, with `xdg`
+  inherited and `xdg_pkg_postinst` called from the custom `pkg_postinst`.
+  Launched from the menu it starts in `$HOME`.
