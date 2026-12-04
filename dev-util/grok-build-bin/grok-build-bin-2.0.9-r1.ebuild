@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit linux-info optfeature shell-completion
+inherit desktop linux-info optfeature shell-completion xdg
 
 # The vendor's install.sh reads this "unified" feed, which publishes one
 # static agent-host binary per platform under an immutable versioned name.
@@ -83,6 +83,10 @@ src_install() {
 	newfishcomp grok.fish grok.fish
 	newzshcomp grok.zsh _grok
 
+	# Upstream ships no desktop entry or icon: this one opens grok in the
+	# desktop's default terminal, with a generic terminal icon.
+	domenu "${FILESDIR}"/grok-build.desktop
+
 	# requirements.toml is Grok Build's admin layer: it overrides every user
 	# config, so the launch-time update check cannot replace this binary.
 	insinto /etc/grok
@@ -90,7 +94,11 @@ src_install() {
 }
 
 pkg_postinst() {
+	xdg_pkg_postinst
+
 	elog "Run 'grok' (or 'agent') and sign in with a SpaceXSI account, or set XAI_API_KEY."
+	elog "The 'Grok Build' menu entry opens it in a terminal in your home folder;"
+	elog "run 'grok' inside a project folder to work on that project instead."
 	elog "The first launch unpacks a ~410 MiB Node and Deno runtime into ~/.grok/runtime."
 	elog
 	elog "Update Grok Build through Portage. /etc/grok/requirements.toml turns off the"
