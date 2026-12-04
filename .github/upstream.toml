@@ -163,6 +163,14 @@ source = "pypi"
 pypi = "upnpclient"
 policy = "review"
 
+# Grok Build's unified feed: install.sh reads this one-line semver pointer.
+["dev-util/grok-build-bin"]
+source = "regex"
+url = "https://x.ai/cli/unified/latest"
+regex = '^([0-9]+\.[0-9]+\.[0-9]+)\s*$'
+policy = "review"
+note = "Fetch agent-host-<ver>-linux-{x86_64,aarch64}.zst for both arches and check each decoded binary against the feed's .sha256 (the hash covers the decompressed file). Then run `grok local-admission unpack` with a scratch HOME and recheck the unpacked ~/.grok/runtime: NEEDED sonames and the max GLIBC of node, deno and every .node addon (2.0.9: libstdc++, libgcc_s, libz, GLIBC_2.28). Also confirm `grok about` still says 'Latest disabled' with /etc/grok/requirements.toml present."
+
 ["games-emulation/shadps4-bin"]
 source = "github"
 github = "shadps4-emu/shadPS4"

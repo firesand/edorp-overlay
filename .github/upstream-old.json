@@ -21,6 +21,7 @@
   "dev-python/pystray": "0.19.5",
   "dev-python/python-pptx": "1.0.2",
   "dev-python/upnpclient": "2.0.3",
+  "dev-util/grok-build-bin": "2.0.9",
   "games-emulation/shadps4-bin": "0.21.0",
   "games-emulation/shadps4-qtlauncher-bin": "20261119.133647",
   "games-util/dlss-updater": "5.2.0",

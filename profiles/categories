@@ -4,6 +4,7 @@ app-misc
 app-portage
 app-text
 dev-python
+dev-util
 games-emulation
 games-util
 gui-apps
