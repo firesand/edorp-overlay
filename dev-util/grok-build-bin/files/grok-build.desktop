@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Grok Build CLI
+GenericName=Terminal Coding Agent
+Comment=Run SpaceXAI's Grok Build coding agent in a terminal
+Exec=grok
+Icon=utilities-terminal
+Terminal=true
+Categories=Development;
+Keywords=grok;xai;ai;agent;coding;assistant;
+Actions=dashboard;
+
+[Desktop Action dashboard]
+Name=Agent Dashboard
+Exec=grok dashboard

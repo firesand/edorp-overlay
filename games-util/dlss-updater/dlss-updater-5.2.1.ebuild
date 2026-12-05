@@ -9,11 +9,11 @@ inherit desktop xdg
 # Read it from flet.version in the binary's PYZ archive, not from the tagged
 # pyproject.toml: the tag lags the release (V5.1.0 still pins Flet 1.0.0 and
 # says 5.0.3, but the shipped binary bundles Flet 1.0.2 and reports 5.1.0).
-# V5.2.0's binary bundles Flet 1.0.5 (with Flutter 3.44.8).
-FLET_PV="1.0.5"
+# V5.2.1's binary bundles Flet 1.1.4 (with Flutter 3.47.9).
+FLET_PV="1.1.4"
 # The commit stored in the upstream Flatpak bundle. Pinning it also makes an
 # unexpected change to the release asset fail before anything is installed.
-FLATPAK_COMMIT="addca4cf427e7436554fac2787b0805c55fdce50057ef4a7835fd8f7640ee77a"
+FLATPAK_COMMIT="0774686c2f892df7dc1af8e5f2279debe9c2b731bc9894307ab2f6b3944082bd"
 
 DESCRIPTION="Update DLSS, XeSS and FSR game DLLs with automatic backups"
 HOMEPAGE="https://github.com/Recol/DLSS-Updater"
