@@ -68,7 +68,7 @@ source = "regex"
 url = "https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/main/binary-amd64/Packages"
 regex = 'claude-desktop_([0-9][0-9.]+)_amd64\.deb'
 policy = "review"
-note = "Bump amd64 + arm64 debs together and regenerate the Manifest. Re-derive the glibc floor and NEEDED set of resources/app.asar.unpacked/node_modules/@ant/claude-native/claude-native-binding.node: 2.19675.1 started linking libpipewire-0.3 and calling pidfd_spawnp (glibc 2.39 then; untagged weak symbol -> 2.34 since 2.31226.1)."
+note = "Bump amd64 + arm64 debs together and regenerate the Manifest. Re-derive the glibc floor and NEEDED set of resources/app.asar.unpacked/node_modules/@ant/claude-native/claude-native-binding.node: 2.19675.1 started linking libpipewire-0.3 and calling pidfd_spawnp (glibc 2.39 then; untagged weak symbol -> 2.34 since 2.31226.1). Since 18.x resources/hidden-gpu-drivers/ holds four text placeholders named like GPU driver .so files (they keep drivers from loading while hardware acceleration is off); they are not ELF, and the ebuild must keep installing them."
 
 # Official Electron .deb hosted by ToDesktop. The electron-updater feed names
 # the newest version and carries the sha512 of each artifact.
@@ -109,7 +109,7 @@ policy = "review"
 source = "pypi"
 pypi = "markitdown"
 policy = "review"
-note = "Review every optional format dependency and supported Python target."
+note = "Review every optional format dependency and supported Python target. python_test lists exact pytest IDs: confirm each still exists, since four pointed at the wrong files from 0.1.9 until 0.1.10. pytest is not installed for the system Python on the maintainer's host, so run them in a --system-site-packages venv."
 
 ["app-text/md2hd"]
 source = "npm"
@@ -198,7 +198,7 @@ github = "Recol/DLSS-Updater"
 use_latest_release = true
 prefix = "V"
 policy = "review"
-note = "Recheck the Flatpak OSTree commit, Flet client archive, bundled notices and native GUI. Tagged sources lag the release binary (V5.0.3 says 5.0.2; V5.1.0 says 5.0.3 and pins Flet 1.0.0 although the binary bundles 1.0.2), so read the Flet version from flet.version inside the binary's PYZ archive, not from pyproject.toml."
+note = "Recheck the Flatpak OSTree commit, Flet client archive, bundled notices and native GUI. Tagged sources lag the release binary (V5.0.3 says 5.0.2; V5.1.0 says 5.0.3 and pins Flet 1.0.0 although the binary bundles 1.0.2), so read the Flet version from flet.version inside the binary's PYZ archive, not from pyproject.toml. Also confirm the PYZ's flet_desktop still reads FLET_VIEW_PATH, which the launcher uses to stop a first-run client download (true for Flet 1.1.4 in 5.2.1)."
 
 ["games-util/goverlay"]
 source = "github"
@@ -298,7 +298,7 @@ note = "Regenerate and review the large Cargo dependency list, all six pinned gi
 source = "pypi"
 pypi = "fluxcast"
 policy = "review"
-note = "Rebase the overlay patches and test UPnP discovery."
+note = "Rebase the overlay patches and test UPnP discovery. With the overlay patch, 18 tests in test_wfd.py fail because its TX-byte check (_netdev_tx_bytes) is not mocked by the tests; compare failures against the previous version rather than expecting zero."
 
 ["net-misc/plexo"]
 source = "github"

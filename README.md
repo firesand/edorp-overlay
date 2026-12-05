@@ -167,7 +167,7 @@ local machine configuration do not belong in the overlay.
   ebuild builds the `ai-main` branch of the
   [firesand fork](https://github.com/firesand/photocraft-ai), which adds
   OpenAI-compatible and ComfyUI image services. See the PhotoCraft AI section.
-- `media-gfx/photon-studio`: Photon Studio 0.1.87, Tenzen Studio's offline image
+- `media-gfx/photon-studio`: Photon Studio 0.1.88, Tenzen Studio's offline image
   editor with layers, retouching and PSD support
   ([upstream](https://tenzen.studio/photon/)). The ebuild extracts the pinned
   Linux x64 Flatpak release and launches its bundled Electron application
@@ -205,7 +205,7 @@ local machine configuration do not belong in the overlay.
   `metadata/package.license/edorp-grok-bot`) and an eligible Cursor or SuperGrok
   account. `USE=suid` installs the setuid Chromium sandbox helper and
   `USE=apparmor` the vendor's profile.
-- `dev-util/grok-build-bin`: Grok Build 2.0.9, SpaceXAI's terminal coding agent
+- `dev-util/grok-build-bin`: Grok Build 2.0.13, SpaceXAI's terminal coding agent
   ([product page](https://grok.com/product/build),
   [docs](https://docs.grok.com/build/overview)). Installs the vendor's static
   `amd64`/`arm64` binary from the "unified" feed that its `install.sh` uses, as
@@ -214,9 +214,9 @@ local machine configuration do not belong in the overlay.
   ships no desktop entry or icon, so it uses `utilities-terminal`). The plain
   "Grok Build" entry belongs to the desktop app, `app-editors/cursor`.
   `/etc/grok/requirements.toml` turns off its update check at launch, so
-  Portage stays the updater. The first launch unpacks a ~410 MiB Node and
-  Deno runtime into `~/.grok/runtime`. Proprietary: needs `~amd64` keywording
-  and an `all-rights-reserved` licence entry
+  Portage stays the updater. The first launch unpacks a Node and Deno
+  runtime of about 400 MiB into `~/.grok/runtime`. Proprietary: needs
+  `~amd64` keywording and an `all-rights-reserved` licence entry
   (`metadata/package.accept_keywords/edorp-grok-build-bin`,
   `metadata/package.license/edorp-grok-build-bin`), plus a SpaceXSI account
   or `XAI_API_KEY`. The Grok Build desktop app is the Cursor editor, which

@@ -1814,7 +1814,7 @@ local `PORTAGE_TMPDIR`.
   - `app-misc/comfy-desktop`: `1.2.1` -> `1.2.3` (`BUILD_ID="261201obhz5ydeo"`, SHA512 matched ToDesktop feed, max `GLIBC_2.28`, external NEEDED unchanged).
   - `app-misc/grok-bot`: `1.2.3` -> `1.4.0` (`GROK_BOT_BUILD="8ef34a36b025f83373979ccacad03c8db4a01324"`, `amd64` & `arm64` SHA256s matched APT index, max `GLIBC_2.34` on both arches, external NEEDED unchanged).
   - `app-misc/unsloth-desktop`: `0.1.922_beta` -> `0.1.926_beta` (SHA256 matched GitHub release digest, max `GLIBC_2.34`).
-  - `games-util/goverlay`: `1.9.4` -> `2.0` (carried; the newest 2026-11-26 log ended in "EThread: Failed to create new thread", make Error 217, a transient host resource failure: a rebuild with tests passed with 0 failures and 0 errors).
+  - `games-util/goverlay`: `1.9.4` -> `2.0` (carried; the newest 2026-11-26 log ended in "EThread: Failed to create new thread", make Error 217, called "a transient host resource failure" at the time, which was WRONG: see the correction in the 2026-12-05 entry; a local rebuild with tests passed with 0 failures and 0 errors).
   - `media-gfx/opencadstudio`: `2026.46` -> `2026.48` (`v2026.48`, 1852 upstream commits; iced moved from `iced-rs/iced` to the `HakanSeven12/iced` fork, `opencadkernel` was dropped and `solidcore` (Apache-2.0, see upstream's new `THIRD_PARTY.md`) added; hunspell patch applies with offsets; the vendored SPDX set needs no new LICENSE entry (`self_cell` is `Apache-2.0 OR GPL-2.0-only`); the new dev-dependency `serial_test` 4 declares rust-version 1.93.1, so `RUST_MIN_VER` went `1.92.0` -> `1.93.1` in both `2026.48` and `9999` to satisfy ::gentoo's `60cargo-eclass` QA check, which reads every vendored Cargo.toml and is fatal from EAPI 9; desktop entry, AppStream and `--help` verified).
   - `media-gfx/photocraft-ai`: `0.23.1_beta4` -> `0.23.1_beta4_p0_p1` (carried; see the 2026-11-27 entry).
   - `media-gfx/photon-studio`: `0.1.81` -> `0.1.87` (`FLATPAK_COMMIT="4723340113970fef42dc5844ea4b83827fa48c0b83cba41f3bf356485a614fab"`, OSTree fsck OK, Electron `44.5.1` unchanged, `dist/models`, `*-licenses` and desktop entry unchanged, max `GLIBC_2.35`, NEEDED of the three changed native binaries unchanged, smoke launch OK). The watcher note's "2.39" floor was stale since `0.1.73` and now says 2.35.
@@ -1886,3 +1886,28 @@ local `PORTAGE_TMPDIR`.
   user's host a 2026-03 override `~/.local/share/applications/cursor.desktop`
   (Name=Cursor, runs ~/.local/bin/cursor-wayland) hides the system entry, so
   the menu shows "Cursor".
+
+## Upstream audit (2026-12-05)
+
+- Branch `claude/upstream-updates-2026-12-05`, stacked on PR #45
+  (`claude/grok-build-launcher`, grok-build-bin `2.0.9-r1` + menu launcher)
+  because grok-build-bin had a new release too. Updated all 10 upstream deltas
+  (zero held items):
+  - `app-misc/chatgpt-desktop`: `26.1120.50957` -> `26.1201.41126` (both debs matched the APT index; new `native/browser-use-peer-authorization.node` needs only the C/C++ runtime, GLIBC_2.14 amd64 / 2.17 arm64; bundle floor stays 2.28, external NEEDED unchanged on both arches).
+  - `app-misc/claude-desktop`: `6.28899.6` -> `18.35363.2` (both debs matched the APT index; Electron `45.3.3` -> `45.6.1`, bundled Claude Code CLI `2.1.330` -> `2.1.335`; NEEDED, GLIBC_2.34 floor and `claude-native` binding unchanged). New `resources/hidden-gpu-drivers/`: four 116-byte text placeholders named like GPU driver `.so` files, which keep drivers from loading while hardware acceleration is off; not ELF, installed as-is, no QA notice.
+  - `app-misc/comfy-desktop`: `1.2.3` -> `1.2.4` (`BUILD_ID="261204psfv9snyb"`, SHA512 matched the ToDesktop feed's deb entry, floor 2.28, same 1460-file layout). Its "Unresolved soname" QA notice for `bootstrap-python/lib/libpython3.so` (`$ORIGIN/../lib/libpython3.13.so.1.0`) is identical in 1.2.3.
+  - `app-misc/grok-bot`: `1.4.0` -> `1.7.0` (`GROK_BOT_BUILD="6a60430c0dc190e5160df6a7fc69e7d674205e1f"`, both debs matched the APT index, floor 2.34, same 127-file layout and licence files; built with default USE and `USE="apparmor suid"`).
+  - `app-misc/unsloth-desktop`: `0.1.926_beta` -> `0.1.929_beta` (GitHub digest matched, floor 2.34).
+  - `app-text/markitdown`: `0.1.9` -> `0.1.10` (no runtime dependency change for the offered USE flags). Four IDs in `python_test` named files the tests never lived in, so `FEATURES=test` failed at "not found" since 0.1.9; now `test_html.py`, `test_docx.py` (x2) and `test_pdf.py`. The full all-USE selection passes (17) in a `--system-site-packages` venv; pytest is not installed for the system Python here.
+  - `dev-util/grok-build-bin`: `2.0.9-r1` -> `2.0.13` (decoded binaries matched the feed's `.sha256`; in a bwrap synthetic root `grok about` says `Latest disabled`; unpacked runtime 380 MiB, NEEDED glibc/libstdc++/libgcc_s/zlib, GLIBC_2.28; launcher carried over, elog/README runtime size made version-independent).
+  - `games-util/dlss-updater`: `5.2.0` -> `5.2.1` (`FLATPAK_COMMIT` `0774686c...`, Flatpak matched its GitHub digest). `flet.version` in the PYZ says Flet `1.1.4` (Flutter 3.47.9), so `FLET_PV` `1.0.5` -> `1.1.4`; the client adds `libflutter_timezone_plugin.so`, NEEDED and GLIBC_2.34 unchanged, 34 new NOTICES entries all MIT/BSD/Apache-2.0. `flet_desktop` still reads `FLET_VIEW_PATH`; smoke launch with a scratch HOME used the bundled client.
+  - `media-gfx/photon-studio`: `0.1.87` -> `0.1.88` (`FLATPAK_COMMIT` `9e7ceb7c...`; same file list, Electron 44.5.1, models, licences and desktop entry; only the CLI binary changed, NEEDED same; floor 2.35).
+  - `net-misc/fluxcast`: `0.3.0` -> `0.3.1` (DLNA cast now stops when the TV never requests or stops playing the stream; the portable-fixes patch applies cleanly). Unpatched 0.3.1 passes 388 tests; with the overlay patch 18 `test_wfd.py` tests fail, identically on 0.3.0, because the patch's `_netdev_tx_bytes` RTP-traffic check is not mocked by the tests.
+- Correction to the 2026-12-01 entry: goverlay 2.0's "EThread: Failed to create
+  new thread" under real `emerge` was NOT transient. The maintainer's make.conf
+  had `PORTAGE_SCHEDULING_POLICY="idle"`; `emerge` applies it to itself, and Free
+  Pascal 3.2.2 (`rtl/unix/cthreads.pp`) creates every thread with
+  `PTHREAD_EXPLICIT_SCHED`, which an unprivileged SCHED_IDLE process with a low
+  `RLIMIT_NICE` may not do, so `lazbuild` died with exit 217. The plain `ebuild`
+  command does not apply the policy, which is why local builds passed. Switching
+  to `PORTAGE_SCHEDULING_POLICY="batch"` with `PORTAGE_NICENESS="19"` fixed it.
