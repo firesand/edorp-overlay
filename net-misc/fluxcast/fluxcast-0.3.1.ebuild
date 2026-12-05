@@ -51,6 +51,21 @@ RDEPEND="
 	x11-libs/libnotify
 "
 
+src_prepare() {
+	distutils-r1_src_prepare
+
+	# The release tag leaves the version for the build to fill in (PyPI's
+	# sdist carries it): without this the app reports "unknown" and the
+	# installed metadata says 0.1.5, the tag's stale pyproject version.
+	sed -i -e "s/^__installed_version__ = \"dev\"$/__installed_version__ = \"${PV}\"/" \
+		src/version.py || die
+	sed -i -e "s/^version = \"[^\"]*\"$/version = \"${PV}\"/" pyproject.toml || die
+	grep -qx "__installed_version__ = \"${PV}\"" src/version.py ||
+		die "src/version.py no longer has the line to rewrite"
+	grep -qx "version = \"${PV}\"" pyproject.toml ||
+		die "pyproject.toml no longer has a top-level version line"
+}
+
 src_install() {
 	distutils-r1_src_install
 
