@@ -99,7 +99,7 @@ pkg_postinst() {
 	elog "Run 'grok' (or 'agent') and sign in with a SpaceXSI account, or set XAI_API_KEY."
 	elog "The 'Grok Build CLI' menu entry opens it in a terminal in your home folder;"
 	elog "run 'grok' inside a project folder to work on that project instead."
-	elog "The first launch unpacks a ~410 MiB Node and Deno runtime into ~/.grok/runtime."
+	elog "The first launch unpacks a Node and Deno runtime of about 400 MiB into ~/.grok/runtime."
 	elog
 	elog "Update Grok Build through Portage. /etc/grok/requirements.toml turns off the"
 	elog "update check at launch. A manual 'grok update' only runs where"
