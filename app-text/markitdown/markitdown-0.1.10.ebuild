@@ -68,7 +68,7 @@ python_test() {
 		tests/test_module_misc.py::test_data_uris
 		tests/test_module_misc.py::test_file_uris
 		tests/test_module_misc.py::test_input_as_strings
-		tests/test_module_misc.py::test_deeply_nested_html_fallback
+		tests/test_html.py::test_deeply_nested_html_fallback
 		'tests/test_module_vectors.py::test_convert_local[test_vector6]'
 		'tests/test_module_vectors.py::test_convert_local[test_vector9]'
 		'tests/test_module_vectors.py::test_convert_local[test_vector10]'
@@ -78,14 +78,14 @@ python_test() {
 	if use docx; then
 		tests+=(
 			'tests/test_module_vectors.py::test_convert_local[test_vector0]'
-			tests/test_module_misc.py::test_docx_comments
-			tests/test_module_misc.py::test_docx_equations
+			tests/test_docx.py::test_docx_comments
+			tests/test_docx.py::test_docx_equations
 		)
 	fi
 	if use pdf; then
 		tests+=(
 			'tests/test_module_vectors.py::test_convert_local[test_vector5]'
-			tests/test_pdf_tables.py::TestPdfTableExtraction::test_borderless_table_extraction
+			tests/test_pdf.py::TestPdfTableExtraction::test_borderless_table_extraction
 		)
 	fi
 	if use pptx; then
