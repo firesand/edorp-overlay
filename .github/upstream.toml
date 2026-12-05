@@ -109,7 +109,7 @@ policy = "review"
 source = "pypi"
 pypi = "markitdown"
 policy = "review"
-note = "Review every optional format dependency and supported Python target. python_test lists exact pytest IDs: confirm each still exists, since four pointed at the wrong files from 0.1.9 until 0.1.10. pytest is not installed for the system Python on the maintainer's host, so run them in a --system-site-packages venv."
+note = "Review every optional format dependency and supported Python target. python_test lists exact pytest IDs: confirm each still exists, since four pointed at the wrong files from 0.1.9 until 0.1.10; its test_convert_local vectors are picked by file name since 0.1.10, because upstream inserts vectors and pytest numbers them by position. pytest is not installed for the system Python on the maintainer's host, so run them in a --system-site-packages venv."
 
 ["app-text/md2hd"]
 source = "npm"
@@ -298,7 +298,7 @@ note = "Regenerate and review the large Cargo dependency list, all six pinned gi
 source = "pypi"
 pypi = "fluxcast"
 policy = "review"
-note = "Rebase the overlay patches and test UPnP discovery. With the overlay patch, 18 tests in test_wfd.py fail because its TX-byte check (_netdev_tx_bytes) is not mocked by the tests; compare failures against the previous version rather than expecting zero."
+note = "Rebase the overlay patches and test UPnP discovery. With the overlay patch, 18 tests in test_wfd.py fail because its TX-byte check (_netdev_tx_bytes) is not mocked by the tests; compare failures against the previous version rather than expecting zero. The tag ships src/version.py with \"dev\" and pyproject.toml at 0.1.5; src_prepare writes ${PV} into both and dies if those lines change."
 
 ["net-misc/plexo"]
 source = "github"
