@@ -1987,8 +1987,8 @@ local `PORTAGE_TMPDIR`.
   is GPL-3.0-only), and the QA check's rust-version maximum over the whole
   work tree stays 1.93.1 (the plugin's own lockfile tops out at 1.92), so
   `RUST_MIN_VER` is unchanged. Same result on HEAD for `9999`.
-- Build: `src_compile` runs the eclass build, then in the plugin directory
-  `cargo_src_compile --locked --lib` and
+- Build: `src_compile` runs `cargo_src_compile --locked --bin OpenCADStudio`,
+  then in the plugin directory `cargo_src_compile --locked --lib` and
   `cargo_src_compile --locked --bin opencad_lisp_ide --features ide-gui`, the
   two steps of `stage-bundled.sh` (library first and without the GUI feature,
   so it does not link iced; the second step leaves `target/release/libopencad_lisp.so`
@@ -2035,7 +2035,25 @@ local `PORTAGE_TMPDIR`.
   editor unless
   `<config>/OpenCADStudio/plugins/opencad.lisp_and_ide/opencad_lisp_notice.json`
   already holds today's date.
-- Seen, not changed: the install phase's `cargo install --locked --bin OpenCADStudio`
-  rebuilds part of what `src_compile` built (`Dirty ifc-lite-processing v30.0.0:
-  the file … is missing`, then `ocs_io`, `ocs_commands`, `ocs_ui`, `ocs_mcp`,
-  `ocs_prefs` and the binary; 3 to 4 minutes), with and without the flag.
+- Install-phase rebuild removed (third commit on the branch): the old
+  `cargo_src_install --locked --bin OpenCADStudio` compiled part of the
+  application a second time, with and without the flag (`Dirty
+  ifc-lite-processing v30.0.0: the file <vendor>/core/src is missing`, then
+  `bim-drawing-ifc`, `ocs_io`, `ocs_commands`, `ocs_ui`, `ocs_mcp`,
+  `ocs_prefs` and the binary; 2 m 37 s to 3 m 22 s). Cause: that crate's
+  `build.rs` prints `cargo:rerun-if-changed` for `../core/src`,
+  `../geometry/src` and `../processing/src`, the layout of its upstream
+  repository, and beside the vendored crate those paths do not exist, so
+  cargo takes the crate for changed on EVERY invocation. The ebuilds now run
+  cargo once for the application and install `$(cargo_target_dir)/OpenCADStudio`
+  with `dobin` (flag off) or `doexe` into `/usr/lib64/opencadstudio` (flag
+  on). Any future second cargo run in the application workspace (a test
+  phase, a second binary) will pay that rebuild again. Rebuilt both ways:
+  no `Dirty` line and no cargo run in the install phase; the flag-off image
+  still equals the audit's 2026.49 image (20 entries, modes, every file but
+  the binary, NEEDED, `--version`, `--help`), the flag-on image has the same
+  32 entries, modes and symlink target as before the change, and the
+  `--serve` probe and its control pass again. `9999` rebuilt too, at upstream
+  `2e16d7e9b`: probe and control pass; the whole flag-on build took 598 s on
+  an otherwise idle machine (application 6 m 21 s, library 1 m 53 s, editor
+  1 m 24 s).
