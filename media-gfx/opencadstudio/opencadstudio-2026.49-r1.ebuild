@@ -5,7 +5,8 @@ EAPI=8
 
 # The release build needs the 1.92 that iced (git dependency) declares, but
 # serial_test 4 declares 1.93.1. It is only a dev-dependency, yet cargo vendor
-# copies it and the cargo QA check reads every vendored Cargo.toml.
+# copies it and the cargo QA check reads every vendored Cargo.toml. Nothing
+# in the LISP plugin's own lockfile declares more than 1.92.
 RUST_MIN_VER="1.93.1"
 
 inherit cargo desktop git-r3 optfeature xdg
@@ -26,8 +27,14 @@ LICENSE+="
 	Boost-1.0 BSD BSD-2 CC0-1.0 CDLA-Permissive-2.0 ISC LGPL-2.1+
 	MIT MIT-0 MPL-2.0 OFL-1.1 Unicode-3.0 Unlicense UoI-NCSA ZLIB
 "
+# The OpenCAD LISP & IDE plugin is GPL-3.0-only; every crate licence in its
+# own lockfile is already listed above
+LICENSE+=" lisp? ( GPL-3 )"
 
 SLOT="0"
+# On by default: every bundle upstream publishes since 2026.49 carries the
+# plugin, so without it the package is short of upstream's own feature set
+IUSE="+lisp"
 
 BDEPEND="
 	virtual/pkgconfig
@@ -47,8 +54,16 @@ RDEPEND="
 	media-libs/vulkan-loader
 "
 
-# Upstream's release profile (strip = true) pre-strips the binary
-QA_PRESTRIPPED="usr/bin/OpenCADStudio"
+# Upstream's release profile (strip = true) pre-strips the binary, which
+# USE=lisp installs in a private directory instead of /usr/bin
+QA_PRESTRIPPED="
+	usr/bin/OpenCADStudio
+	usr/lib[^/]*/opencadstudio/OpenCADStudio
+"
+
+# Upstream's first-party plugin: a separate Cargo workspace with its own
+# lockfile that depends on ../../crates/ocs_plugin_api by path
+OCS_LISP_DIR="plugins/opencad-lisp-and-ide"
 
 PATCHES=(
 	"${FILESDIR}/${PN}-2026.43-spellcheck-hunspell-dict-probe.patch"
@@ -72,7 +87,14 @@ src_unpack() {
 	export CARGO_HOME="${registry_dir}"
 	pushd "${S}" > /dev/null || die
 	"${CARGO}" fetch --locked || die
-	"${CARGO}" vendor --locked "${ECARGO_VENDOR}" || die
+	# One vendor run has to cover both lockfiles: a second run into the same
+	# directory would prune the crates of the first.
+	local vendor_args=()
+	if use lisp; then
+		"${CARGO}" fetch --locked --manifest-path "${OCS_LISP_DIR}/Cargo.toml" || die
+		vendor_args+=( -s "${OCS_LISP_DIR}/Cargo.toml" )
+	fi
+	"${CARGO}" vendor --locked "${vendor_args[@]}" "${ECARGO_VENDOR}" || die
 	popd > /dev/null || die
 	unset CARGO_HOME
 
@@ -85,6 +107,21 @@ src_unpack() {
 	cargo_gen_config
 }
 
+src_compile() {
+	cargo_src_compile
+
+	if use lisp; then
+		# The two steps of upstream's tools/stage-bundled.sh: the library
+		# first and without the GUI feature, so that it does not link iced,
+		# then the OCIDE editor. The $ORIGIN rpath that script adds is left
+		# out, neither object loads a library from its own directory.
+		pushd "${OCS_LISP_DIR}" > /dev/null || die
+		cargo_src_compile --locked --lib
+		cargo_src_compile --locked --bin opencad_lisp_ide --features ide-gui
+		popd > /dev/null || die
+	fi
+}
+
 src_install() {
 	# --locked: plain "cargo install" ignores Cargo.lock and re-resolves the
 	# git branch dependencies (iced_aw), which needs network access that the
@@ -93,6 +130,31 @@ src_install() {
 	# compiles to an empty main() everywhere else; without this it would land
 	# in /usr/bin as a do-nothing binary.
 	cargo_src_install --locked --bin OpenCADStudio
+
+	if use lisp; then
+		# The application looks for bundled plugins in "plugins" beside its
+		# own executable (bundled_plugins_dir() in src/plugin/external.rs).
+		# It finds that through /proc/self/exe, which resolves symlinks, so
+		# the real binary moves to a private directory and /usr/bin keeps a
+		# link to it.
+		local appdir="/usr/$(get_libdir)/${PN}"
+		local plugindir="${appdir}/plugins/opencad.lisp_and_ide"
+		local lisp_out="${OCS_LISP_DIR}/$(cargo_target_dir)"
+
+		dodir "${appdir}"
+		mv "${ED}/usr/bin/OpenCADStudio" "${ED}${appdir}/" || die
+		dosym -r "${appdir}/OpenCADStudio" /usr/bin/OpenCADStudio
+
+		# The layout tools/stage-bundled.sh stages. plugin.toml goes in as
+		# it is: the rustc_version/acadrust_source match is only required
+		# of plugin API 4 to 13, and the plugin declares API 46 as of 2026.49.
+		exeinto "${plugindir}"
+		newexe "${lisp_out}/libopencad_lisp.so" opencad.lisp_and_ide.so
+		doexe "${lisp_out}/opencad_lisp_ide"
+		insinto "${plugindir}"
+		doins "${OCS_LISP_DIR}/plugin.toml"
+		doins -r "${OCS_LISP_DIR}/tutorials"
+	fi
 
 	dodoc README.md
 
