@@ -153,10 +153,15 @@ local machine configuration do not belong in the overlay.
   opencadgraph, acadrust, ifccad and solidcore) are fetched and vendored in
   `src_unpack` because upstream pins git revisions that the `CRATES` mechanism
   cannot express. Requires Rust >= 1.93.1 and `~amd64`
-  keywording (`metadata/package.accept_keywords/edorp-opencadstudio`). Since
-  2026.49 upstream's own bundles also carry the OpenCAD LISP & IDE plugin, a
-  separate Cargo workspace under `plugins/`; this ebuild builds the
-  application only.
+  keywording (`metadata/package.accept_keywords/edorp-opencadstudio`). The
+  `lisp` USE flag (on by default, as upstream's own bundles carry it since
+  2026.49) also builds upstream's OpenCAD LISP & IDE plugin from its separate
+  Cargo workspace under `plugins/`: AutoLISP-style scripting from the command
+  line and the OCIDE editor. The application only looks for bundled plugins
+  beside its own executable, so with the flag the real binary and the plugin
+  are installed in `/usr/lib64/opencadstudio/` and `/usr/bin/OpenCADStudio`
+  is a symlink to it; without the flag the binary goes to `/usr/bin` as
+  before.
 - `media-gfx/photocraft-ai`: PhotoCraft AI 0.24.2 beta 4
   (`v0.24.2-ai-beta.4.0.2`, packaged as `0.24.2_beta4_p0_p2`),
   an unofficial community fork of the Rust PhotoCraft image editor with AI
