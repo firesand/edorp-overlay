@@ -108,7 +108,11 @@ src_unpack() {
 }
 
 src_compile() {
-	cargo_src_compile
+	# --locked: as in upstream's own release build; the lockfile pins the git
+	# dependencies to the revisions that src_unpack fetched.
+	# --bin: 2026.37 added src/bin/ocs_launcher.rs, a macOS-only helper that
+	# compiles to an empty main() everywhere else and is not installed.
+	cargo_src_compile --locked --bin OpenCADStudio
 
 	if use lisp; then
 		# The two steps of upstream's tools/stage-bundled.sh: the library
@@ -123,13 +127,12 @@ src_compile() {
 }
 
 src_install() {
-	# --locked: plain "cargo install" ignores Cargo.lock and re-resolves the
-	# git branch dependencies (iced_aw), which needs network access that the
-	# sandbox blocks; the lockfile pins them to the fetched revisions instead.
-	# --bin: 2026.37 added src/bin/ocs_launcher.rs, a macOS-only helper that
-	# compiles to an empty main() everywhere else; without this it would land
-	# in /usr/bin as a do-nothing binary.
-	cargo_src_install --locked --bin OpenCADStudio
+	# Not cargo_src_install: the build script of ifc-lite-processing watches
+	# ../core/src and other sibling directories of its upstream repository,
+	# which do not exist beside the vendored crate, so cargo takes the crate
+	# for changed on every run. A "cargo install" after src_compile would
+	# compile it and everything that depends on it a second time.
+	local bin="$(cargo_target_dir)/OpenCADStudio"
 
 	if use lisp; then
 		# The application looks for bundled plugins in "plugins" beside its
@@ -141,8 +144,8 @@ src_install() {
 		local plugindir="${appdir}/plugins/opencad.lisp_and_ide"
 		local lisp_out="${OCS_LISP_DIR}/$(cargo_target_dir)"
 
-		dodir "${appdir}"
-		mv "${ED}/usr/bin/OpenCADStudio" "${ED}${appdir}/" || die
+		exeinto "${appdir}"
+		doexe "${bin}"
 		dosym -r "${appdir}/OpenCADStudio" /usr/bin/OpenCADStudio
 
 		# The layout tools/stage-bundled.sh stages. plugin.toml goes in as
@@ -154,6 +157,8 @@ src_install() {
 		insinto "${plugindir}"
 		doins "${OCS_LISP_DIR}/plugin.toml"
 		doins -r "${OCS_LISP_DIR}/tutorials"
+	else
+		dobin "${bin}"
 	fi
 
 	dodoc README.md
