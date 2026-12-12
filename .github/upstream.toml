@@ -232,7 +232,7 @@ github = "HakanSeven12/OpenCADStudio"
 use_latest_release = true
 prefix = "v"
 policy = "review"
-note = "Upstream moved from semver to CalVer at v2026.36; the versioned ebuild pins EGIT_COMMIT to the tag, so smoke-test cargo vendoring after bumps."
+note = "Upstream moved from semver to CalVer at v2026.36; the versioned ebuild pins EGIT_COMMIT to the tag, so smoke-test cargo vendoring after bumps. Since v2026.49 upstream's own packages also carry the in-tree OpenCAD LISP & IDE plugin (plugins/opencad-lisp-and-ide, a separate Cargo workspace staged into <executable dir>/plugins); the ebuild builds the application only."
 
 # The fork publishes only prereleases (vX.Y.Z-ai-beta.N and point fixes
 # such as vX.Y.Z-ai-beta.N.M.P), so /releases/latest returns 404; follow
@@ -248,7 +248,7 @@ prefix = "v"
 from_pattern = '-ai-beta\.([0-9]+)((?:\.[0-9]+)*)$'
 to_pattern = '_beta\1+0\2'
 policy = "review"
-note = "Map +0.M.P point-fix suffixes to _pM_pP in the Gentoo ebuild PV (e.g. 0.20.1_beta3+0.1.2 -> 0.20.1_beta3_p1_p2). Regenerate CRATES/GIT_CRATES (egui, winit, craft-libs and winprint forks), check [patch.crates-io] rewrites, update PHOTOCRAFT_COMMIT and PHOTOCRAFT_DATE, and check whether a stable tag scheme has replaced -ai-beta.N."
+note = "Map +0.M.P point-fix suffixes to _pM_pP in the Gentoo ebuild PV (e.g. 0.20.1_beta3+0.1.2 -> 0.20.1_beta3_p1_p2). Regenerate CRATES/GIT_CRATES (egui, winit, craft-libs and winprint forks), check [patch.crates-io] rewrites, update PHOTOCRAFT_COMMIT and PHOTOCRAFT_DATE, and check whether a stable tag scheme has replaced -ai-beta.N. Check how many commits of craft-libs Cargo.lock pins: one since 0.24.2 (which also folded the vectorcraft crates into craft-libs), but 0.23.1_beta4_p0_p1 pinned two and its GIT_CRATES had to be unified onto one."
 
 ["media-gfx/photon-studio"]
 source = "regex"
@@ -292,7 +292,7 @@ github = "crmne/zapfast"
 use_latest_release = true
 prefix = "v"
 policy = "review"
-note = "Regenerate and review the large Cargo dependency list, all six pinned git repositories, native dependencies, and bundled asset licenses."
+note = "Regenerate and review the large Cargo dependency list, all seven pinned git repositories (cpal, egui, fastframe, mp4-rust, rodio, whatsapp-rust, winit), native dependencies, and bundled asset licenses. A fastframe tag bump can add crates (v0.19.0 added fastframe-ui): every git+ package in Cargo.lock needs a GIT_CRATES entry at the locked commit."
 
 ["net-misc/fluxcast"]
 source = "pypi"

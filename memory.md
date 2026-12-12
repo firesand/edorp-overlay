@@ -1911,3 +1911,35 @@ local `PORTAGE_TMPDIR`.
   `RLIMIT_NICE` may not do, so `lazbuild` died with exit 217. The plain `ebuild`
   command does not apply the policy, which is why local builds passed. Switching
   to `PORTAGE_SCHEDULING_POLICY="batch"` with `PORTAGE_NICENESS="19"` fixed it.
+
+## Upstream audit (2026-12-12)
+
+- Branch `claude/upstream-updates-2026-12-12` off `main` `9c5ae7a`. Updated all
+  12 upstream deltas (zero held items); the snapshot, manual and live entries
+  had not moved:
+  - `app-misc/chatgpt-desktop`: `26.1201.41126` -> `26.1209.22210` (both debs matched the APT index; same 33/34 ELF objects, external NEEDED, `resources/native/*.node`, node_modules packages and GLIBC_2.28 floor on amd64/arm64; only bundled skill files changed; desktop entry, AppArmor profile and copyright byte-identical; smoke launch OK).
+  - `app-misc/claude-desktop`: `18.35363.2` -> `19.9903.1` (both debs matched the APT index; Electron `45.6.1` -> `45.7.0`, bundled Claude Code CLI `2.1.335` -> `2.1.345`; identical file list, `.deb` Depends, external NEEDED and GLIBC_2.34 floor on both arches; `claude-native` and `chrome-native-host` dropped their own `libgcc_s` NEEDED; the desktop entry gained a "New Window" action; staged, not launched).
+  - `app-misc/comfy-desktop`: `1.2.4` -> `1.2.5` (`BUILD_ID="2612089j3jd34zh"`, SHA512 matched the ToDesktop feed; only `app.asar` and the changelog differ, 1460 files, floor 2.28; same `libpython3.so` QA notice; smoke launch OK).
+  - `app-misc/grok-bot`: `1.7.0` -> `1.11.1` (`GROK_BOT_BUILD="67ecf8bbbfe86f0920c3e9f52850c082312efed2"`; both debs matched the APT index, which listed 1.11.1; same 127-file layout, 17 ELF objects, NEEDED and GLIBC_2.34 floor; smoke launch OK).
+  - `app-misc/unsloth-desktop`: `0.1.929_beta` -> `0.1.933_beta` (GitHub digest matched, same 14 files, floor 2.34; not launched, since the first run downloads a multi-GB Python environment).
+  - `dev-python/mammoth`: `1.13.0` -> `1.13.1` (escapes HTML in the Markdown writer; cobble pin unchanged; in a venv the ebuild's DOCX smoke test passes and upstream's suite gives 502 passed with the same 6 `cli_tests` failures as 1.13.0, which need a `mammoth` command on PATH).
+  - `dev-util/grok-build-bin`: `2.0.13` -> `2.0.15` (decoded binaries matched the feed's `.sha256`; `grok about` in the bwrap synthetic root says `Latest disabled`; unpacked runtime 381 MiB, NEEDED glibc/libstdc++/libgcc_s/zlib, GLIBC_2.28).
+  - `games-emulation/shadps4-qtlauncher-bin`: `0_p20261119130547` -> `0_p20261209084435` (release `shadPS4QtLauncher-2026-12-09-26c7ee6`, 16 commits on; zip matched its GitHub digest, SquashFS offset still 944632; same 294 files, 130 ELF objects, NEEDED and GLIBC_2.38 floor; GUI start OK with a scratch home; core IPC not exercised, `shadps4-bin` is not installed on the maintainer's host).
+  - `media-gfx/opencadstudio`: `2026.48` -> `2026.49` (`v2026.49`, `b261dd3c`; upstream split the app into `ocs_ui`/`ocs_render`/`ocs_session`/`ocs_commands`/`ocs_prefs`/`ocs_mcp`/`ocs_expr` crates; cargo fetch+vendor OK, hunspell patch applies with offsets (~104 lines), no rust-version QA notice so `RUST_MIN_VER` stays 1.93.1; binary grew 271 -> 332 MB, NEEDED unchanged, desktop entry and AppStream validate, `--version` says 2026.49). NOT packaged: 2026.49's new first-party OpenCAD LISP & IDE plugin (`plugins/opencad-lisp-and-ide`, its own Cargo workspace and lockfile, a cdylib plus an iced `opencad_lisp_ide` binary built by `tools/stage-bundled.sh`), which upstream's AppImage stages into `<exe dir>/plugins/opencad.lisp_and_ide`. The host looks for bundled plugins in `<exe dir>/plugins` (`src/plugin/external.rs`, override `OCS_BUNDLED_PLUGINS_DIR`), i.e. `/usr/bin/plugins` for this ebuild, so packaging it means a second vendored workspace and moving the binary under a private libdir.
+  - `media-gfx/photocraft-ai`: `0.23.1_beta4_p0_p1` -> `0.24.2_beta4_p0_p2` (`v0.24.2-ai-beta.4.0.2`, commit `d5645601129c92d789ac87086a53e4efd34a824e`, 933 `CRATES`, 112 `GIT_CRATES`; `craft-libs` is at ONE commit again, `fa00c191`, and absorbed the two `vectorcraft` crates, so the 0.23.1 unification workaround is gone; egui `079906a4`, winit `3fd7ae64`; LICENSE gained `CC0-1.0` for `notify` 9.0.0, which is compiled in; NEEDED unchanged, `--version` of both binaries verified, desktop entry and AppStream validate; the Nightly-only `/usr/lib/photocraft-nightly` wrappers in upstream's `package.sh` do not apply; `9999` untouched, the fork's `ai-main` is still on a 0.19.0 base without `notify`).
+  - `media-video/wolfcut`: `0.2.13` -> `0.2.14` (deb matched `SHA256SUMS` and the GitHub digest; same 53 files, 26 ELF objects, NEEDED, GLIBC_2.35 floor and FFmpeg `60.62.62` ABI; the new Parakeet TDT (CC-BY-4.0) and Kokoro-82M (Apache-2.0) models are downloaded on demand, never bundled, so LICENSE is unchanged; smoke launch against system FFmpeg 8.1.3 OK).
+  - `net-im/zapfast`: `0.21.3` -> `0.22.0` (CRATES 808 -> 834; of the SEVEN pinned git repositories, egui `f10a3930` (0.38), winit `87de1de0`, fastframe `v0.19.0`/`f90acaa2` (+`fastframe-ui`) and whatsapp-rust `8d17998a` moved, cpal/mp4-rust/rodio stayed; 48 of 48 `git+` lock packages covered; no new licence; `RUST_MIN_VER` stays 1.98.0; test phase 2828 passed; NEEDED identical to the installed 0.21.3).
+- Lessons: `ebuild ... manifest` keeps the old Manifest entry of a distfile that is
+  missing from DISTDIR (assume-digests) without downloading it, so the later
+  `ebuild ... install` re-fetched 128 crates one by one through the Gentoo
+  mirrors (rsync misses first) and the photocraft-ai build spent its first six
+  and a half minutes fetching (the compile itself took 16). `scratchpad`-style helpers worth re-creating: a tomllib
+  script that turns Cargo.lock into the sorted `CRATES` list and finds every
+  `git+` package's directory inside the `<repo>-<commit>.gh.tar.gz` tarballs
+  (the 112 photocraft-ai `GIT_CRATES` came out of it unedited), and a
+  `readelf -hdV` scanner that also handles the arm64 debs, which the host's
+  `objdump -T` only sees as generic `elf64-little`.
+- Installed `app-misc/chatgpt-desktop` (26.1204.51411) and
+  `app-misc/claude-desktop` (18.57950.2) on the maintainer's host came from
+  gentoo-zh, which was ahead of `main`; these bumps put EDORP ahead again, so the
+  next world update moves both back to `::edorp`.
