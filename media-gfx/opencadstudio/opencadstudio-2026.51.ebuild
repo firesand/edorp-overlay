@@ -64,6 +64,7 @@ QA_PRESTRIPPED="
 # Upstream's first-party plugin: a separate Cargo workspace with its own
 # lockfile that depends on ../../crates/ocs_plugin_api by path
 OCS_LISP_DIR="plugins/opencad-lisp-and-ide"
+OCS_LISP_VENDOR="${ECARGO_HOME}/gentoo-lisp"
 
 PATCHES=(
 	"${FILESDIR}/${PN}-2026.43-spellcheck-hunspell-dict-probe.patch"
@@ -87,14 +88,16 @@ src_unpack() {
 	export CARGO_HOME="${registry_dir}"
 	pushd "${S}" > /dev/null || die
 	"${CARGO}" fetch --locked || die
-	# One vendor run has to cover both lockfiles: a second run into the same
-	# directory would prune the crates of the first.
-	local vendor_args=()
+	"${CARGO}" vendor --locked "${ECARGO_VENDOR}" || die
 	if use lisp; then
+		# The plugin's lockfile gets a vendor directory of its own. Since
+		# 2026.51 it pins iced-rs/winit where the application pins a fork
+		# of it, and one directory cannot hold the same version of a crate
+		# (dpi, winit) from two sources: "cargo vendor -s" refuses.
 		"${CARGO}" fetch --locked --manifest-path "${OCS_LISP_DIR}/Cargo.toml" || die
-		vendor_args+=( -s "${OCS_LISP_DIR}/Cargo.toml" )
+		"${CARGO}" vendor --locked --manifest-path "${OCS_LISP_DIR}/Cargo.toml" \
+			"${OCS_LISP_VENDOR}" || die
 	fi
-	"${CARGO}" vendor --locked "${vendor_args[@]}" "${ECARGO_VENDOR}" || die
 	popd > /dev/null || die
 	unset CARGO_HOME
 
@@ -105,6 +108,18 @@ src_unpack() {
 	fi
 
 	cargo_gen_config
+
+	if use lisp; then
+		# cargo reads .cargo/config.toml from the current directory upwards
+		# before the one in ${CARGO_HOME}, so the builds that src_compile
+		# starts inside the plugin directory take their crates from the
+		# plugin's own vendor directory.
+		mkdir -p "${S}/${OCS_LISP_DIR}/.cargo" || die
+		cat > "${S}/${OCS_LISP_DIR}/.cargo/config.toml" <<-EOF || die
+			[source.gentoo]
+			directory = "${OCS_LISP_VENDOR}"
+		EOF
+	fi
 }
 
 src_compile() {
@@ -136,7 +151,7 @@ src_install() {
 
 	if use lisp; then
 		# The application looks for bundled plugins in "plugins" beside its
-		# own executable (bundled_plugins_dir() in src/plugin/external.rs).
+		# own executable (bundled_plugins_dir() in src/app/plugin/external.rs).
 		# It finds that through /proc/self/exe, which resolves symlinks, so
 		# the real binary moves to a private directory and /usr/bin keeps a
 		# link to it.
@@ -150,7 +165,7 @@ src_install() {
 
 		# The layout tools/stage-bundled.sh stages. plugin.toml goes in as
 		# it is: the rustc_version/acadrust_source match is only required
-		# of plugin API 4 to 13, and the plugin declares API 46 as of 2026.49.
+		# of plugin API 4 to 13, and the plugin declares API 66 as of 2026.51.
 		exeinto "${plugindir}"
 		newexe "${lisp_out}/libopencad_lisp.so" opencad.lisp_and_ide.so
 		doexe "${lisp_out}/opencad_lisp_ide"
