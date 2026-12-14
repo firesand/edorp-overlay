@@ -20,8 +20,12 @@ EGIT_BRANCH="combined"
 # The programs are GPL-3+. Embedded assets (ATTRIBUTION.md): Lucide (ISC),
 # flag-icons and Fluent UI icons (MIT), Tango icons (public domain), Silk
 # icons (CC-BY-2.5), Adwaita and Breeze icons (LGPL-3, LGPL-3+) and the DB-IP
-# country database (CC-BY-4.0).
-LICENSE="GPL-3+ CC-BY-2.5 CC-BY-4.0 ISC LGPL-3 LGPL-3+ MIT public-domain"
+# country database (CC-BY-4.0). Since 0.6.0 also browser logos
+# (crates/app/assets/browsers/SOURCES.txt): browser-logos' (MIT), Zen's and
+# Helium's (GPL-3), Floorp's (MPL-2.0), Thorium's (BSD) and LibreWolf's and
+# Waterfox's, whose repositories state no licence. All are trademarks of
+# their owners.
+LICENSE="GPL-3+ CC-BY-2.5 CC-BY-4.0 GPL-3 ISC LGPL-3 LGPL-3+ MIT public-domain"
 # Dependent crate licenses
 LICENSE+="
 	0BSD Apache-2.0 Apache-2.0-with-LLVM-exceptions BSD BSD-2 Boost-1.0
