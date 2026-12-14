@@ -2057,3 +2057,22 @@ local `PORTAGE_TMPDIR`.
   `2e16d7e9b`: probe and control pass; the whole flag-on build took 598 s on
   an otherwise idle machine (application 6 m 21 s, library 1 m 53 s, editor
   1 m 24 s).
+
+## Upstream audit (2026-12-15)
+
+- Branch `claude/upstream-updates-2026-12-15`, started from the LISP-plugin
+  branch `claude/musing-nobel-9c298b` (`b81a1ac`) at the maintainer's choice,
+  which itself sits on the still unmerged 2026-12-12 audit (PR #47, both
+  checks green). Updated all 8 watcher deltas (zero held items):
+  - `app-misc/chatgpt-desktop`: `26.1209.22210` -> `26.1212.21740` (both debs matched the APT index; bundled libvips `8.18.7` -> `8.18.8` and sharp `0.35.5` -> `0.35.6`, otherwise the same 33/34 ELF objects, external NEEDED, `resources/native/*.node` and GLIBC_2.28 floor; new PDF character maps under `resources/cmaps`; Depends, desktop entry, AppArmor profile and copyright unchanged; smoke launch OK, also without `--no-sandbox`).
+  - `app-misc/grok-bot`: `1.11.1` -> `1.11.2` (`GROK_BOT_BUILD="fbd6f860e21a4bbff413c1768682f7b80d35cee2"`; both debs matched the APT index; same 127 files, 17 ELF objects, NEEDED, GLIBC_2.34; smoke launch OK).
+  - `app-misc/unsloth-desktop`: `0.1.933_beta` -> `0.1.934_beta` (GitHub digest matched, same 14 files, floor 2.34; not launched).
+  - `dev-util/grok-build-bin`: `2.0.15` -> `2.0.21` (decoded binaries matched the feed's `.sha256`; `Latest disabled` in the bwrap root; runtime 384 MiB, NEEDED glibc/libstdc++/libgcc_s/zlib, GLIBC_2.28).
+  - `games-emulation/shadps4-qtlauncher-bin`: `0_p20261209084435` -> `0_p20261212132754` (release `2026-12-12-588d2e3`, three commits on; digest matched, offset 944632, same 294 files and 130 ELF objects, floor 2.38; GUI start OK).
+  - `media-gfx/opencadstudio`: `2026.49-r1` -> `2026.51` with `USE=lisp`. The first build died in `src_unpack`: `cargo vendor --locked -s plugins/opencad-lisp-and-ide/Cargo.toml` -> "found duplicate version of package `dpi v0.1.1` vendored from two sources", because 2026.51's application lockfile pins `HakanSeven12/winit` `de4ce85b` while the plugin's lockfile still pins `iced-rs/winit` `05b8ff17` (in 2026.49 both pinned the latter). Fix in `2026.51` and `9999`: the application is vendored into `${ECARGO_VENDOR}` as before, the plugin's lockfile into `${ECARGO_HOME}/gentoo-lisp` (`OCS_LISP_VENDOR`), and `src_unpack` writes `plugins/opencad-lisp-and-ide/.cargo/config.toml` with `[source.gentoo] directory = <that directory>`, which cargo reads before `${CARGO_HOME}/config.toml` for builds started in the plugin directory. `opencaddocument` (`def3ebf3`) and `acadrust` (`5dc5c6c0`) are still the same commit in both lockfiles, so the wire schema matches. The plugin code moved to `src/app/plugin/external.rs` (same `<exe dir>/plugins` lookup), `plugin.toml` declares API 66, `stage-bundled.sh` is unchanged. Verified: flag-on image has the 2026.49-r1 layout; `--serve` through the `/usr/bin` symlink prints `Loaded plugin: OpenCAD LISP & IDE (opencad.lisp_and_ide 0.6.0)`, `{"op":"new"}` + `{"op":"run","cmd":"(entmake (list (cons 0 \"LINE\") (list 10 0.0 0.0 0.0) (list 11 10.0 10.0 0.0)))"}` answers `"added":1` and `{"op":"entities"}` lists one Line; with `OCS_BUNDLED_PLUGINS_DIR=/nonexistent` the same run answers `Unknown command` and no entity. GUI start OK, desktop entry and AppStream validate, hunspell patch applies with offsets (~127 lines), no rust-version notice. A `USE=-lisp` build completes with no QA notice and installs `/usr/bin/OpenCADStudio` alone. Flag-on build about 15 minutes with zapfast compiling beside it.
+  - `net-im/zapfast`: `0.22.0` -> `0.22.1` (`serde_json` 1.0.154 -> 1.0.157 and the egui pin `f10a3930` -> `b6bb69b8`; CRATES still 834, 48 git packages; test phase 2873 passed; NEEDED unchanged; GUI start OK).
+  - `net-misc/fluxcast`: `0.3.1` -> `0.3.2` (FFmpeg 9 no longer gets `-thread_queue_size` as an input option, strict-sink keepalive fix, `--doctor` reports missing pychromecast/upnpclient, Japanese; dependencies unchanged; the portable-fixes patch applies with offsets of 1 to 3 lines; unpatched suite 410 passed, patched the same 18 `test_wfd.py` failures as 0.3.1; the image reports 0.3.2).
+- Test-harness trap: fluxcast's new `tests/test_pypi_sysinstall.py` compares
+  `sys.executable` with what a child process prints, so running pytest as
+  `../venv/bin/python -m pytest` fails that one test in both trees. Call the
+  venv interpreter by absolute path.

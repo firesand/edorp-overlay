@@ -145,7 +145,7 @@ local machine configuration do not belong in the overlay.
 - `app-emulation/winboat`: WinBoat 0.9.2 prebuilt Electron app that runs
   Windows apps on Linux via Docker/Podman + FreeRDP
   ([upstream](https://www.winboat.app/)).
-- `media-gfx/opencadstudio`: OpenCADStudio 2026.49, a Rust/iced 2D/3D CAD
+- `media-gfx/opencadstudio`: OpenCADStudio 2026.51, a Rust/iced 2D/3D CAD
   application with DWG/DXF support
   ([source](https://github.com/HakanSeven12/OpenCADStudio)). The ebuild builds
   from the pinned git tag; Cargo dependencies (crates.io plus git dependencies
@@ -213,7 +213,7 @@ local machine configuration do not belong in the overlay.
   `metadata/package.license/edorp-grok-bot`) and an eligible Cursor or SuperGrok
   account. `USE=suid` installs the setuid Chromium sandbox helper and
   `USE=apparmor` the vendor's profile.
-- `dev-util/grok-build-bin`: Grok Build 2.0.15, SpaceXAI's terminal coding agent
+- `dev-util/grok-build-bin`: Grok Build 2.0.21, SpaceXAI's terminal coding agent
   ([product page](https://grok.com/product/build),
   [docs](https://docs.grok.com/build/overview)). Installs the vendor's static
   `amd64`/`arm64` binary from the "unified" feed that its `install.sh` uses, as
@@ -240,7 +240,7 @@ local machine configuration do not belong in the overlay.
   edges, served on loopback and read in a browser
   ([source](https://github.com/evan-steinhilb/md2hd)). No npm dependencies;
   needs `~amd64` keywording (`metadata/package.accept_keywords/edorp-md2hd`).
-- `net-im/zapfast`: ZapFast 0.22.0, an unofficial native WhatsApp client
+- `net-im/zapfast`: ZapFast 0.22.1, an unofficial native WhatsApp client
   built with Rust and egui ([source](https://github.com/crmne/zapfast)).
   Built from pinned Cargo and git sources; needs `~amd64` keywording
   (`metadata/package.accept_keywords/edorp-zapfast`). Using an unofficial
