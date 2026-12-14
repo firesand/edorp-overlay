@@ -2108,8 +2108,11 @@ local `PORTAGE_TMPDIR`.
   `cargo test --workspace --no-fail-fast`: 3305 passed, 1 failed, 53 ignored;
   the failure (`chrome::tests::linux_menu_at_the_bottom_right_stays_on_the_monitor`,
   an egui "Dropped TexturesDelta" panic) is the same on a pristine `v0.6.0`
-  export on this host and goes away with `DISPLAY` unset. Re-run separately:
-  `crates/engine/tests/networks.rs` 9 passed, `mdm-usenet` 19 + 8 passed.
+  export on this host and goes away with `DISPLAY` unset. Re-run afterwards
+  from the committed tree with `DISPLAY` and `WAYLAND_DISPLAY` unset:
+  `cargo clippy --locked --workspace --all-targets -- -D warnings` exit 0, and
+  `cargo test --locked --workspace --no-fail-fast` 3306 passed, 0 failed,
+  53 ignored.
 - Ebuild (`9999`), following `tools/extension/pack.ps1` and
   `tools/installer/build-linux.sh` at 0.6.0: the extension also carries
   `popup-ui.js` and `popup-downloads.js`; the Chromium folder drops
@@ -2149,3 +2152,28 @@ local `PORTAGE_TMPDIR`.
   must name the app's PID: a bare `wait` also waits for Xvfb and never returns.
 - NOT done here: a Usenet download against a real news server, a download
   started from the window with Combine networks on, and a real `emerge`.
+- Licence re-check after both source builds (the `license` field of every
+  crate under `work/cargo_home/gentoo*`, plus upstream's ATTRIBUTION.md diff):
+  - `media-gfx/opencadstudio` was missing `LGPL-3+`: the application compiles
+    in `bim-drawing` and `bim-drawing-ifc` (OpenAEC-Foundation/open-bim-drawing,
+    LGPL-3.0-or-later). v2026.49's lockfile already had them, so the gap
+    predates 2026.51 and is also in PR #47's 2026.49 ebuild. Added to
+    `2026.51` and `9999`.
+  - `net-misc/misterdownloadmanager`: every crate expression of the 0.6.0
+    build is covered. 0.6.0 embeds browser logos
+    (`crates/app/assets/browsers/SOURCES.txt`): browser-logos' set is MIT,
+    Zen's and Helium's GPL-3.0, Floorp's MPL-2.0, Thorium's BSD-3-Clause,
+    LibreWolf's and Waterfox's repositories state no licence. `GPL-3` added
+    and the comment names them.
+- `opencadstudio-9999` was not built in full after the vendoring change, but
+  `ebuild ... clean unpack` at upstream `cb23ac3cc` passes: 857 crates in
+  `gentoo`, 535 in `gentoo-lisp`, and the plugin's `.cargo/config.toml` is
+  written.
+- Seen in passing, NOT fixed: `net-misc/fluxcast/fluxcast-9999.ebuild` still
+  names `fluxcast-0.2.8-portable-fixes.patch`, which was removed when 0.2.9
+  rebased the patch (only `fluxcast-0.3.0-portable-fixes.patch` exists), so
+  the live ebuild cannot prepare its sources. Whether the 0.3.0 patch applies
+  to upstream's HEAD was not checked.
+- Other manual/live entries looked at once: `sys-kernel/kernelsmith` has no
+  tag and its HEAD is still 2026-10-27; `sys-power/asusctl` and
+  `sys-power/supergfxctl` are left to the open PR #31.
