@@ -588,7 +588,7 @@ CRATES="
 	serde@1.0.229
 	serde_core@1.0.229
 	serde_derive@1.0.229
-	serde_json@1.0.154
+	serde_json@1.0.157
 	serde_repr@0.1.21
 	serde_spanned@1.1.1
 	sha1@0.10.7
@@ -843,16 +843,16 @@ CRATES="
 declare -A GIT_CRATES=(
 	[cpal]='https://github.com/crmne/cpal;fcd8b6ebee9d822426fa8d6839cdd89af6e0d491;cpal-%commit%'
 	[dpi]='https://github.com/crmne/winit;87de1de06e4561e7a77a1f05ab337fbaac4adbb9;winit-%commit%/dpi'
-	[ecolor]='https://github.com/crmne/egui;f10a3930533697a5eabac28981bf559acd6e1f4a;egui-%commit%/crates/ecolor'
-	[eframe]='https://github.com/crmne/egui;f10a3930533697a5eabac28981bf559acd6e1f4a;egui-%commit%/crates/eframe'
-	[egui]='https://github.com/crmne/egui;f10a3930533697a5eabac28981bf559acd6e1f4a;egui-%commit%/crates/egui'
-	[egui-wgpu]='https://github.com/crmne/egui;f10a3930533697a5eabac28981bf559acd6e1f4a;egui-%commit%/crates/egui-wgpu'
-	[egui-winit]='https://github.com/crmne/egui;f10a3930533697a5eabac28981bf559acd6e1f4a;egui-%commit%/crates/egui-winit'
-	[egui_extras]='https://github.com/crmne/egui;f10a3930533697a5eabac28981bf559acd6e1f4a;egui-%commit%/crates/egui_extras'
-	[egui_glow]='https://github.com/crmne/egui;f10a3930533697a5eabac28981bf559acd6e1f4a;egui-%commit%/crates/egui_glow'
-	[emath]='https://github.com/crmne/egui;f10a3930533697a5eabac28981bf559acd6e1f4a;egui-%commit%/crates/emath'
-	[epaint]='https://github.com/crmne/egui;f10a3930533697a5eabac28981bf559acd6e1f4a;egui-%commit%/crates/epaint'
-	[epaint_default_fonts]='https://github.com/crmne/egui;f10a3930533697a5eabac28981bf559acd6e1f4a;egui-%commit%/crates/epaint_default_fonts'
+	[ecolor]='https://github.com/crmne/egui;b6bb69b899a7dac61bda919a47aa95aa10def5c0;egui-%commit%/crates/ecolor'
+	[eframe]='https://github.com/crmne/egui;b6bb69b899a7dac61bda919a47aa95aa10def5c0;egui-%commit%/crates/eframe'
+	[egui]='https://github.com/crmne/egui;b6bb69b899a7dac61bda919a47aa95aa10def5c0;egui-%commit%/crates/egui'
+	[egui-wgpu]='https://github.com/crmne/egui;b6bb69b899a7dac61bda919a47aa95aa10def5c0;egui-%commit%/crates/egui-wgpu'
+	[egui-winit]='https://github.com/crmne/egui;b6bb69b899a7dac61bda919a47aa95aa10def5c0;egui-%commit%/crates/egui-winit'
+	[egui_extras]='https://github.com/crmne/egui;b6bb69b899a7dac61bda919a47aa95aa10def5c0;egui-%commit%/crates/egui_extras'
+	[egui_glow]='https://github.com/crmne/egui;b6bb69b899a7dac61bda919a47aa95aa10def5c0;egui-%commit%/crates/egui_glow'
+	[emath]='https://github.com/crmne/egui;b6bb69b899a7dac61bda919a47aa95aa10def5c0;egui-%commit%/crates/emath'
+	[epaint]='https://github.com/crmne/egui;b6bb69b899a7dac61bda919a47aa95aa10def5c0;egui-%commit%/crates/epaint'
+	[epaint_default_fonts]='https://github.com/crmne/egui;b6bb69b899a7dac61bda919a47aa95aa10def5c0;egui-%commit%/crates/epaint_default_fonts'
 	[fastframe-audio]='https://github.com/crmne/fastframe;f90acaa23b41f928b700d18d07e6cc9b6ea40ecd;fastframe-%commit%/crates/fastframe-audio'
 	[fastframe-autostart]='https://github.com/crmne/fastframe;f90acaa23b41f928b700d18d07e6cc9b6ea40ecd;fastframe-%commit%/crates/fastframe-autostart'
 	[fastframe-desktop]='https://github.com/crmne/fastframe;f90acaa23b41f928b700d18d07e6cc9b6ea40ecd;fastframe-%commit%/crates/fastframe-desktop'
