@@ -62,7 +62,7 @@ local machine configuration do not belong in the overlay.
   [firesand fork](https://github.com/firesand/misterdownloadmanager) of
   [upstream](https://github.com/anefzaoui/misterdownloadmanager). The fork's
   `combined` branch adds Plexo's Combine networks and Usenet (NZB) downloads
-  to upstream's `main` branch. Live ebuild `9999` only (`git-r3` +
+  to upstream's 0.6.0 release. Live ebuild `9999` only (`git-r3` +
   `cargo_live_src_unpack`); building needs Rust >= 1.98, CMake and clang.
   See the Mister Download Manager section.
 - `games-util/dlss-updater`: DLSS, XeSS and FSR DLL updater for Linux games
@@ -445,8 +445,7 @@ Live-only: the ebuild builds the `combined` branch of
 [firesand/misterdownloadmanager](https://github.com/firesand/misterdownloadmanager)
 and fetches its crates during unpack. The fork's `main` mirrors upstream
 [Mister Download Manager](https://github.com/anefzaoui/misterdownloadmanager);
-`combined` is upstream's `main` branch, its development between releases
-(0.5.2 plus 114 commits on 2026-11-13, so newer than any release), plus:
+`combined` is upstream's 0.6.0 release (tag `v0.6.0`, 2026-12-14) plus:
 
 - Combine networks (Downloads → Combine networks…): a file download goes
   through several networks at once, such as Ethernet and Wi-Fi, each with its
@@ -456,7 +455,11 @@ and fetches its crates during unpack. The fork's `main` mirrors upstream
   `video-get` with the same option.
 - Usenet: Tasks → Open NZB file… downloads an NZB's files from the news
   server set in Tasks → Usenet server….
-- One fix: the clipboard watch's log warning each second.
+
+The fork's earlier fix for the clipboard watch is gone: 0.6.0 has its own.
+The upstream watcher follows upstream's releases for this package, so a new
+one shows up on the dashboard; taking it means porting `combined` onto the
+new tag in the fork first.
 
 ```bash
 echo "=net-misc/misterdownloadmanager-9999 **" | sudo tee \
@@ -467,10 +470,11 @@ sudo emerge -av net-misc/misterdownloadmanager
 It installs `misterdownloadmanager`, `misterdownloadmanager-cli`,
 `misterdownloadmanager-mcp` and the browsers' helper
 `misterdownloadmanager-nmhost`, a desktop entry (magnet links, `.torrent` and
-`.nzb` files) and the icon. The native messaging manifests for Chrome,
-Chromium, Edge and Firefox are installed for every user, as upstream's `.deb`
-and `.rpm` do, so the store's extension finds the program; an unpacked copy of
-the extension is in `/usr/share/misterdownloadmanager/`. These are the names
+`.nzb` files), the icon and the one-colour tray icon. The native messaging
+manifests for Chrome, Chromium, Edge and Firefox are installed for every user,
+as upstream's `.deb` and `.rpm` do, so the store's extension finds the
+program; an unpacked copy of the extension is in
+`/usr/share/misterdownloadmanager/`. These are the names
 an upstream package would use, so the two cannot be installed together; no
 such package exists in this overlay or its masters. Updates come through
 Portage: the program's own Update now leaves a copy in `/usr/bin` alone.
@@ -483,8 +487,9 @@ dependencies. yt-dlp, ffmpeg, gallery-dl and Node.js are optional;
 `pkg_postinst` lists what each one unlocks.
 
 Combine networks covers file downloads and videos that come as one file. A
-video in pieces (HLS, DASH), a gallery's pictures, FTP and a site that only
-lets a browser-like connection through use the first ticked network;
+video in pieces (HLS, DASH), a gallery's pictures, FTP, files picked from a
+remote ZIP, a server that takes no ranges and a site that only lets a
+browser-like connection through use the first ticked network;
 torrents, and what yt-dlp and gallery-dl fetch themselves, use the single
 adapter of Options → Proxy / Socks. Each combined network needs its own
 working route to the server.

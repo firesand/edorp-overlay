@@ -370,12 +370,18 @@ to_pattern = '\1'
 policy = "review"
 note = "Release tags may use a -hotfix suffix; keep MY_PV aligned with the published tag, check release notes for version-specific Web UI URLs, and refresh SRC_URI assets."
 
-# Live-only packages have no version bump; smoke-build their HEAD manually.
+# The ebuild is live-only, but the fork branch it builds is a port of
+# upstream's releases, so watch those: the baseline is the upstream release
+# that branch sits on. As a "manual" entry it said nothing when 0.6.0 came out.
 ["net-misc/misterdownloadmanager"]
-source = "manual"
-manual = "9999"
+source = "github"
+github = "anefzaoui/misterdownloadmanager"
+use_latest_release = true
+prefix = "v"
 policy = "live"
-note = "Smoke-build the combined branch of firesand/misterdownloadmanager (on upstream main since 2026-11-13); rebase it onto each anefzaoui/misterdownloadmanager release or newer main, and add a versioned ebuild with CRATES/GIT_CRATES once the fork tags one."
+note = "The ebuild builds the combined branch of firesand/misterdownloadmanager: upstream's latest release plus Combine networks and Usenet in one commit. For a new upstream release, port that commit onto the tag in a separate git worktree of the source checkout (the checkout itself may hold uncommitted work), run its tests and clippy, and build this ebuild from the local branch with EGIT_OVERRIDE_REPO_FIRESAND_MISTERDOWNLOADMANAGER and EGIT_OVERRIDE_BRANCH_FIRESAND_MISTERDOWNLOADMANAGER, using a git-r3 store that already has the fork's full history (the source checkout is a shallow clone, and a fresh store rejects its refs). Compare tools/installer/build-linux.sh and tools/extension/pack.ps1 with the ebuild's install phase and extension packing. Then tag the fork's old tip, force-push combined, and advance this baseline in the same pull request as any ebuild change. Add a versioned ebuild with CRATES/GIT_CRATES once the fork tags a release."
+
+# Live-only packages have no version bump; smoke-build their HEAD manually.
 
 ["sys-kernel/kernelsmith"]
 source = "manual"

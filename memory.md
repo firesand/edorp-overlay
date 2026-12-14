@@ -2076,3 +2076,76 @@ local `PORTAGE_TMPDIR`.
   `sys.executable` with what a child process prints, so running pytest as
   `../venv/bin/python -m pytest` fails that one test in both trees. Call the
   venv interpreter by absolute path.
+
+## Mister Download Manager on upstream 0.6.0 (2026-12-15)
+
+- Upstream released `v0.6.0` (`7968b2fa`, 2026-12-14), 892 commits after
+  `4328526e`, the base of the fork's `combined` (`a8c1f6e8`). The watcher had
+  this package as a `manual` 9999 entry, so nothing flagged it; the entry now
+  follows upstream's GitHub releases with `policy = "live"` and the baseline is
+  the release `combined` sits on (`0.6.0`).
+- Port, done in a separate worktree of the source checkout
+  (`git -C /home/edo/Downloads/DownloadManager worktree add -b combined-v0.6.0
+  <overlay>/.portage-tmp/mdm-port v0.6.0`, then `git cherry-pick --no-commit
+  a8c1f6e8`): 18 of the commit's 47 files conflicted (37 hunks in
+  `crates/engine/src/download.rs`, 35 in `i18n/en.tsv`). Result: one commit
+  `d145d1ab` on local branch `combined-v0.6.0`. The source checkout itself was
+  not touched: `combined` stays at `a8c1f6e8` with 20 files of uncommitted work
+  dated 2026-11-19 (Usenet download changes, `unix.rs`, `browsers.rs`, a
+  `tools/extension/pack.py`), which was NOT ported.
+- How Combine networks sits in 0.6.0: plain HTTP(S) downloads on a server that
+  takes ranges, and a video that comes as one file, use every ticked network
+  (each gets the wanted connections, 128 in all at most; the live connection
+  count of #2687 is kept per network in `wanted.rs`). FTP, the browser-like
+  connection, a server without ranges, videos in pieces, galleries, files
+  picked from a remote ZIP and requests that are no connection's own use the
+  first usable network. The fork's Linux clipboard fix was dropped: upstream
+  has its own (#2444). `/show networks` and `/show usenet` open the two
+  windows. Catalogs (`i18n/en.tsv`, 87 `.po` files) were regenerated with
+  `tools/i18n/extract.py`, changelog entries are `changes/combined*.md`.
+- Port checks: `cargo check --workspace --all-targets`, clippy as upstream's CI
+  runs it, `cargo fmt --check` and the i18n/changelog/lint tools pass.
+  `cargo test --workspace --no-fail-fast`: 3305 passed, 1 failed, 53 ignored;
+  the failure (`chrome::tests::linux_menu_at_the_bottom_right_stays_on_the_monitor`,
+  an egui "Dropped TexturesDelta" panic) is the same on a pristine `v0.6.0`
+  export on this host and goes away with `DISPLAY` unset. Re-run separately:
+  `crates/engine/tests/networks.rs` 9 passed, `mdm-usenet` 19 + 8 passed.
+- Ebuild (`9999`), following `tools/extension/pack.ps1` and
+  `tools/installer/build-linux.sh` at 0.6.0: the extension also carries
+  `popup-ui.js` and `popup-downloads.js`; the Chromium folder drops
+  `_locales/si`; manifests (now `"version": "0.0.0"` in the repo) are stamped
+  with `tools/release/version.py get addon` (and `addon_name` as Chromium's
+  `version_name` for a pre-release), run with `${EPYTHON}` from
+  `python-any-r1`; the one-colour tray icon is installed as
+  `hicolor/scalable/apps/misterdownloadmanager-symbolic.svg`; the desktop
+  entry gained `StartupWMClass` and `Keywords`. No new native dependency
+  (`yeslogic-fontconfig-sys` is only reached on Windows and macOS), same four
+  programs, `rust-version` still 1.98, `nmhost --package-manifests` unchanged.
+  This ebuild FAILS against the old `combined` (no `version.py`), so it must
+  land together with the fork's push.
+- Build from the local branch: `EGIT_OVERRIDE_REPO_FIRESAND_MISTERDOWNLOADMANAGER=file:///home/edo/Downloads/DownloadManager
+  EGIT_OVERRIDE_BRANCH_FIRESAND_MISTERDOWNLOADMANAGER=combined-v0.6.0
+  DISTDIR="$PWD/.distfiles" PORTAGE_TMPDIR="$PWD/.portage-tmp" ... ebuild ... clean install`.
+  The source checkout is a SHALLOW clone (root `515cd55d`), so git-r3 fetching
+  from it into a fresh store dies with "rejected ... because shallow roots are
+  not allowed to be updated" / "not a valid SHA1"; the store under
+  `.distfiles/git3-src` already holds the fork's full history from GitHub and
+  accepts the fetch. Image: 83 files, NEEDED of the four programs unchanged,
+  only the pre-stripped QA notice.
+- From the image with `MDM_DATA_DIR` set: `misterdownloadmanager-cli get
+  https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.6.tar.xz --combine
+  eno2,wlp0s20f3` saved 140 MB in 2.0 s (91.1 MB Ethernet, 49.0 MB Wi-Fi, 8
+  connections each), SHA256 as published; `--adapter eno2` 3.0 s,
+  `--adapter wlp0s20f3` 5.5 s; `--combine eno2,nosuchif0` leaves the missing
+  adapter out and completes. Do NOT use `proof.ovh.net/files/100Mb.dat` as the
+  test file: after one 16-connection run it stopped answering this address
+  altogether (plain curl included), which first looked like a stall in the
+  port (85 of 100 MB, `connections: 0`).
+- Windows, on `Xvfb :97` under `dbus-run-session --` with scratch `HOME` and
+  `MDM_DATA_DIR`, captured with `import -display :97 -window root`: the main
+  window, `/show networks` (the shared table header with Network, Address,
+  Speed, Used, Limits; eno2 and Wi-Fi ticked) and `/show usenet` draw as
+  expected, no panic. In a script that starts Xvfb in the background, `wait`
+  must name the app's PID: a bare `wait` also waits for Xvfb and never returns.
+- NOT done here: a Usenet download against a real news server, a download
+  started from the window with Combine networks on, and a real `emerge`.
