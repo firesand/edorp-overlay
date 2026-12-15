@@ -2126,6 +2126,16 @@ local `PORTAGE_TMPDIR`.
   programs, `rust-version` still 1.98, `nmhost --package-manifests` unchanged.
   This ebuild FAILS against the old `combined` (no `version.py`), so it must
   land together with the fork's push.
+- Published 2026-12-15 on the user's go-ahead. The fork's old tip is kept as
+  the annotated tag `combined-pre-0.6.0` (`a8c1f6e8`); `combined` was then
+  force-pushed to `d145d1ab` with
+  `git push --force-with-lease=combined:a8c1f6e8 firesand combined-v0.6.0:combined`
+  from the source checkout (GitHub accepts the push from the shallow clone).
+  That checkout has no git identity configured, so `git tag -a` needs
+  `GIT_COMMITTER_NAME`/`GIT_COMMITTER_EMAIL` taken from the port commit.
+  Afterwards `ebuild ... clean unpack` with no override fetched `d145d1ab`
+  from GitHub. The checkout's own local `combined` still sits at `a8c1f6e8`
+  under the uncommitted work, so it has diverged from `firesand/combined`.
 - Build from the local branch: `EGIT_OVERRIDE_REPO_FIRESAND_MISTERDOWNLOADMANAGER=file:///home/edo/Downloads/DownloadManager
   EGIT_OVERRIDE_BRANCH_FIRESAND_MISTERDOWNLOADMANAGER=combined-v0.6.0
   DISTDIR="$PWD/.distfiles" PORTAGE_TMPDIR="$PWD/.portage-tmp" ... ebuild ... clean install`.
