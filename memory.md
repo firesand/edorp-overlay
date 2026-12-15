@@ -2160,8 +2160,12 @@ local `PORTAGE_TMPDIR`.
   Speed, Used, Limits; eno2 and Wi-Fi ticked) and `/show usenet` draw as
   expected, no panic. In a script that starts Xvfb in the background, `wait`
   must name the app's PID: a bare `wait` also waits for Xvfb and never returns.
-- NOT done here: a Usenet download against a real news server, a download
-  started from the window with Combine networks on, and a real `emerge`.
+- NOT done here: a Usenet download against a real news server and a download
+  started from the window with Combine networks on.
+- Real `emerge` (the user, from merged main, 2026-12-15):
+  `emerge -1av net-misc/misterdownloadmanager` merged at `d145d1ab`, compile
+  9m 28s, 83 files, `mdm-cli 0.6.0`, both extension manifests stamped 0.6.0,
+  no missing libraries, only the pre-stripped QA notice.
 - Licence re-check after both source builds (the `license` field of every
   crate under `work/cargo_home/gentoo*`, plus upstream's ATTRIBUTION.md diff):
   - `media-gfx/opencadstudio` was missing `LGPL-3+`: the application compiles
@@ -2179,11 +2183,17 @@ local `PORTAGE_TMPDIR`.
   `ebuild ... clean unpack` at upstream `cb23ac3cc` passes: 857 crates in
   `gentoo`, 535 in `gentoo-lisp`, and the plugin's `.cargo/config.toml` is
   written.
-- Seen in passing, NOT fixed: `net-misc/fluxcast/fluxcast-9999.ebuild` still
-  names `fluxcast-0.2.8-portable-fixes.patch`, which was removed when 0.2.9
-  rebased the patch (only `fluxcast-0.3.0-portable-fixes.patch` exists), so
-  the live ebuild cannot prepare its sources. Whether the 0.3.0 patch applies
-  to upstream's HEAD was not checked.
+- `net-misc/fluxcast/fluxcast-9999.ebuild` still named
+  `fluxcast-0.2.8-portable-fixes.patch`, which was removed when 0.2.9 rebased
+  the patch (only `fluxcast-0.3.0-portable-fixes.patch` exists), so the live
+  ebuild could not prepare its sources. Fixed the same day on branch
+  `claude/fluxcast-9999-patch-name`: it now names the 0.3.0 patch, and
+  `ebuild ... clean install` passes at upstream `518a2c68` (`dev`, identical
+  to `v0.3.2`; 494 files like the 0.3.2 image). Every bump that renames the
+  patch must change the name in `9999` too; pkgcheck does not notice a
+  `PATCHES` entry whose file is gone. Left as it is: the live ebuild has no
+  version rewrite, so its build reports `dev` and its metadata says 0.1.5
+  (upstream's stale `pyproject.toml` version).
 - Other manual/live entries looked at once: `sys-kernel/kernelsmith` has no
   tag and its HEAD is still 2026-10-27; `sys-power/asusctl` and
   `sys-power/supergfxctl` are left to the open PR #31.
