@@ -1911,3 +1911,279 @@ local `PORTAGE_TMPDIR`.
   `RLIMIT_NICE` may not do, so `lazbuild` died with exit 217. The plain `ebuild`
   command does not apply the policy, which is why local builds passed. Switching
   to `PORTAGE_SCHEDULING_POLICY="batch"` with `PORTAGE_NICENESS="19"` fixed it.
+
+## Upstream audit (2026-12-12)
+
+- Branch `claude/upstream-updates-2026-12-12` off `main` `9c5ae7a`. Updated all
+  12 upstream deltas (zero held items); the snapshot, manual and live entries
+  had not moved:
+  - `app-misc/chatgpt-desktop`: `26.1201.41126` -> `26.1209.22210` (both debs matched the APT index; same 33/34 ELF objects, external NEEDED, `resources/native/*.node`, node_modules packages and GLIBC_2.28 floor on amd64/arm64; only bundled skill files changed; desktop entry, AppArmor profile and copyright byte-identical; smoke launch OK).
+  - `app-misc/claude-desktop`: `18.35363.2` -> `19.9903.1` (both debs matched the APT index; Electron `45.6.1` -> `45.7.0`, bundled Claude Code CLI `2.1.335` -> `2.1.345`; identical file list, `.deb` Depends, external NEEDED and GLIBC_2.34 floor on both arches; `claude-native` and `chrome-native-host` dropped their own `libgcc_s` NEEDED; the desktop entry gained a "New Window" action; staged, not launched).
+  - `app-misc/comfy-desktop`: `1.2.4` -> `1.2.5` (`BUILD_ID="2612089j3jd34zh"`, SHA512 matched the ToDesktop feed; only `app.asar` and the changelog differ, 1460 files, floor 2.28; same `libpython3.so` QA notice; smoke launch OK).
+  - `app-misc/grok-bot`: `1.7.0` -> `1.11.1` (`GROK_BOT_BUILD="67ecf8bbbfe86f0920c3e9f52850c082312efed2"`; both debs matched the APT index, which listed 1.11.1; same 127-file layout, 17 ELF objects, NEEDED and GLIBC_2.34 floor; smoke launch OK).
+  - `app-misc/unsloth-desktop`: `0.1.929_beta` -> `0.1.933_beta` (GitHub digest matched, same 14 files, floor 2.34; not launched, since the first run downloads a multi-GB Python environment).
+  - `dev-python/mammoth`: `1.13.0` -> `1.13.1` (escapes HTML in the Markdown writer; cobble pin unchanged; in a venv the ebuild's DOCX smoke test passes and upstream's suite gives 502 passed with the same 6 `cli_tests` failures as 1.13.0, which need a `mammoth` command on PATH).
+  - `dev-util/grok-build-bin`: `2.0.13` -> `2.0.15` (decoded binaries matched the feed's `.sha256`; `grok about` in the bwrap synthetic root says `Latest disabled`; unpacked runtime 381 MiB, NEEDED glibc/libstdc++/libgcc_s/zlib, GLIBC_2.28).
+  - `games-emulation/shadps4-qtlauncher-bin`: `0_p20261119130547` -> `0_p20261209084435` (release `shadPS4QtLauncher-2026-12-09-26c7ee6`, 16 commits on; zip matched its GitHub digest, SquashFS offset still 944632; same 294 files, 130 ELF objects, NEEDED and GLIBC_2.38 floor; GUI start OK with a scratch home; core IPC not exercised, `shadps4-bin` is not installed on the maintainer's host).
+  - `media-gfx/opencadstudio`: `2026.48` -> `2026.49` (`v2026.49`, `b261dd3c`; upstream split the app into `ocs_ui`/`ocs_render`/`ocs_session`/`ocs_commands`/`ocs_prefs`/`ocs_mcp`/`ocs_expr` crates; cargo fetch+vendor OK, hunspell patch applies with offsets (~104 lines), no rust-version QA notice so `RUST_MIN_VER` stays 1.93.1; binary grew 271 -> 332 MB, NEEDED unchanged, desktop entry and AppStream validate, `--version` says 2026.49). NOT packaged: 2026.49's new first-party OpenCAD LISP & IDE plugin (`plugins/opencad-lisp-and-ide`, its own Cargo workspace and lockfile, a cdylib plus an iced `opencad_lisp_ide` binary built by `tools/stage-bundled.sh`), which upstream's AppImage stages into `<exe dir>/plugins/opencad.lisp_and_ide`. The host looks for bundled plugins in `<exe dir>/plugins` (`src/plugin/external.rs`, override `OCS_BUNDLED_PLUGINS_DIR`), i.e. `/usr/bin/plugins` for this ebuild, so packaging it means a second vendored workspace and moving the binary under a private libdir. (Done the same day as `2026.49-r1` behind USE=lisp, see "OpenCADStudio: LISP & IDE plugin behind USE=lisp" below.)
+  - `media-gfx/photocraft-ai`: `0.23.1_beta4_p0_p1` -> `0.24.2_beta4_p0_p2` (`v0.24.2-ai-beta.4.0.2`, commit `d5645601129c92d789ac87086a53e4efd34a824e`, 933 `CRATES`, 112 `GIT_CRATES`; `craft-libs` is at ONE commit again, `fa00c191`, and absorbed the two `vectorcraft` crates, so the 0.23.1 unification workaround is gone; egui `079906a4`, winit `3fd7ae64`; LICENSE gained `CC0-1.0` for `notify` 9.0.0, which is compiled in; NEEDED unchanged, `--version` of both binaries verified, desktop entry and AppStream validate; the Nightly-only `/usr/lib/photocraft-nightly` wrappers in upstream's `package.sh` do not apply; `9999` untouched, the fork's `ai-main` is still on a 0.19.0 base without `notify`).
+  - `media-video/wolfcut`: `0.2.13` -> `0.2.14` (deb matched `SHA256SUMS` and the GitHub digest; same 53 files, 26 ELF objects, NEEDED, GLIBC_2.35 floor and FFmpeg `60.62.62` ABI; the new Parakeet TDT (CC-BY-4.0) and Kokoro-82M (Apache-2.0) models are downloaded on demand, never bundled, so LICENSE is unchanged; smoke launch against system FFmpeg 8.1.3 OK).
+  - `net-im/zapfast`: `0.21.3` -> `0.22.0` (CRATES 808 -> 834; of the SEVEN pinned git repositories, egui `f10a3930` (0.38), winit `87de1de0`, fastframe `v0.19.0`/`f90acaa2` (+`fastframe-ui`) and whatsapp-rust `8d17998a` moved, cpal/mp4-rust/rodio stayed; 48 of 48 `git+` lock packages covered; no new licence; `RUST_MIN_VER` stays 1.98.0; test phase 2828 passed; NEEDED identical to the installed 0.21.3).
+- Lessons: `ebuild ... manifest` keeps the old Manifest entry of a distfile that is
+  missing from DISTDIR (assume-digests) without downloading it, so the later
+  `ebuild ... install` re-fetched 128 crates one by one through the Gentoo
+  mirrors (rsync misses first) and the photocraft-ai build spent its first six
+  and a half minutes fetching (the compile itself took 16). `scratchpad`-style helpers worth re-creating: a tomllib
+  script that turns Cargo.lock into the sorted `CRATES` list and finds every
+  `git+` package's directory inside the `<repo>-<commit>.gh.tar.gz` tarballs
+  (the 112 photocraft-ai `GIT_CRATES` came out of it unedited), and a
+  `readelf -hdV` scanner that also handles the arm64 debs, which the host's
+  `objdump -T` only sees as generic `elf64-little`.
+- Installed `app-misc/chatgpt-desktop` (26.1204.51411) and
+  `app-misc/claude-desktop` (18.57950.2) on the maintainer's host came from
+  gentoo-zh, which was ahead of `main`; these bumps put EDORP ahead again, so the
+  next world update moves both back to `::edorp`.
+
+## OpenCADStudio: LISP & IDE plugin behind USE=lisp (2026-12-12)
+
+- `media-gfx/opencadstudio` `2026.49` -> `2026.49-r1` (and `9999`): new
+  `lisp` USE flag, on by default because every bundle upstream publishes
+  since 2026.49 carries the plugin. It builds upstream's first-party OpenCAD
+  LISP & IDE plugin from `plugins/opencad-lisp-and-ide`, a separate Cargo
+  workspace with its own lockfile that depends on `crates/ocs_plugin_api` by
+  path. Started on top of branch `claude/upstream-updates-2026-12-12`.
+- Layout with the flag: the real binary is
+  `/usr/lib64/opencadstudio/OpenCADStudio`, `/usr/bin/OpenCADStudio` is a
+  relative symlink to it, and the plugin is
+  `/usr/lib64/opencadstudio/plugins/opencad.lisp_and_ide/` with
+  `opencad.lisp_and_ide.so` (cargo's `libopencad_lisp.so`, renamed),
+  `opencad_lisp_ide`, `plugin.toml` and `tutorials/`, which is exactly what
+  upstream's `tools/stage-bundled.sh` stages. Without the flag the binary
+  stays in `/usr/bin` and the image is unchanged. Reason for the move: the
+  host only looks for bundled plugins in `<directory of its executable>/plugins`
+  (`bundled_plugins_dir()` in `src/plugin/external.rs`), found through
+  `std::env::current_exe()`, i.e. `/proc/self/exe`, which resolves the symlink.
+  A wrapper exporting `OCS_BUNDLED_PLUGINS_DIR` was rejected: the app
+  re-executes itself by its real path (plugin runner, GPU probe, restart) and
+  writes that path into file associations and MCP client configs.
+- `plugin.toml` is installed verbatim. The `rustc_version`/`acadrust_source`
+  match that `plugins/README.md` still describes is only applied to plugin
+  API 4 to 13 (`uses_acadrust_gate`, `4..14` in
+  `crates/ocs_plugin_api/src/version_info.rs`); this plugin declares
+  `api_version = 46` on the tag and 65 on HEAD. From API 14 the plugin runs
+  its own runner loop and only the wire schema (`OCS_WIRE_SCHEMA`, a hash of
+  the codec type registry) has to match, which it does because both
+  lockfiles pin the same `opencaddocument` and `acadrust` commits. If a
+  future plugin.toml drops below API 14 the two keys have to be filled in.
+- Vendoring: `src_unpack` adds `cargo fetch --manifest-path <plugin>/Cargo.toml`
+  and passes `-s <plugin>/Cargo.toml` to the one `cargo vendor` run (a second
+  run into the same directory would prune the first one's crates). 859 -> 879
+  vendored directories; the plugin's 539 lock packages add 10 crate names
+  (`syntect`, `two-face`, `plist`, `yaml-rust`, `linked-hash-map`,
+  `iced_highlighter`, `time-macros` and its own three). Its six git sources
+  are a subset of the application's at the same commits, so the offline build
+  needs nothing new in `${ECARGO_HOME}/git`. No crate licence beyond the
+  existing LICENSE list (`lisp? ( GPL-3 )` added for the plugin itself, which
+  is GPL-3.0-only), and the QA check's rust-version maximum over the whole
+  work tree stays 1.93.1 (the plugin's own lockfile tops out at 1.92), so
+  `RUST_MIN_VER` is unchanged. Same result on HEAD for `9999`.
+- Build: `src_compile` runs `cargo_src_compile --locked --bin OpenCADStudio`,
+  then in the plugin directory `cargo_src_compile --locked --lib` and
+  `cargo_src_compile --locked --bin opencad_lisp_ide --features ide-gui`, the
+  two steps of `stage-bundled.sh` (library first and without the GUI feature,
+  so it does not link iced; the second step leaves `target/release/libopencad_lisp.so`
+  untouched, same sha256 before and after). Upstream's `$ORIGIN` rpath is left
+  out: both objects need only libgcc_s/libm/libc, and the host loads a copy of
+  the library from `/tmp/ocs-plugin-shadow/` anyway. Times on this host with
+  a second build running: application 9 m 07 s, library 2 m 20 s, editor
+  1 m 43 s; image 317 -> 352 MiB, build directory 6.0 -> 8.4 GiB.
+- Verified on the staged flag-on image, started through the `/usr/bin`
+  symlink with a scratch HOME and `OCS_BUNDLED_PLUGINS_DIR` unset:
+  `OpenCADStudio --serve` prints
+  `Loaded plugin: OpenCAD LISP & IDE (opencad.lisp_and_ide 0.6.0)`, a child
+  `…/lib64/opencadstudio/OpenCADStudio --ocs-plugin-runner …` appears, the
+  request `{"op":"run","cmd":"(entmake …)"}` answers `"added":1` and
+  `{"op":"entities"}` then lists one Line, and a LISP `(open … "w")` form
+  wrote its file. The same requests with `OCS_BUNDLED_PLUGINS_DIR=/nonexistent`
+  answer `"added":0` and write nothing. After `{"op":"new"}`, `OCIDE` spawned
+  `…/plugins/opencad.lisp_and_ide/opencad_lisp_ide` (alive after 8 s, then
+  stopped); `opencad_lisp_ide --translate-dcl` converted the plugin's
+  `scripts/test_dcl_import.dcl` with no window. Not exercised: the editor's
+  own UI, the debugger and the ribbon tab in a real GUI session.
+- `9999` built in full at upstream `f3ba7a53b` (2026-12-12, plugin API 65,
+  `opencaddocument` `def3ebf3` in both lockfiles, same `stage-bundled.sh`
+  steps): same layout, and the staged image passes the same `--serve` probe
+  and control.
+- Flag-off image against the 2026.49 image of the audit: same 20 entries
+  (paths, types, modes), every file except the binary byte-identical, the
+  binary with the same NEEDED and `--version` output.
+- QA: the flag-on log has one notice, "Pre-stripped files" for the two plugin
+  objects, which is this machine's `RUSTFLAGS="… -C strip=symbols"` as with
+  every Rust package (the plugin workspace has no `strip` in its profile; the
+  eclass passes `-C strip=none` and make.conf's flag comes after it).
+  `QA_PRESTRIPPED` now names both possible paths of the application binary,
+  whose pre-strip does come from upstream's release profile. `pkgcheck` with
+  the CI configuration shows the same single `VisibleVcsPkg` as before;
+  `.github/tests` passes 8/8.
+- Probing recipe worth keeping: `--serve` reads one JSON request per line on
+  stdin. A line starting with `(` is silently ignored when the plugin is
+  missing and `LSPLIST` answers `completed` either way, so neither proves a
+  load on its own; use a form with a side effect and compare with the
+  `/nonexistent` control. Named commands such as `OCIDE` answer "No drawing
+  open" on the start tab, where a headless session begins, so send
+  `{"op":"new"}` first, and `OCIDE` shows a once-a-day notice instead of the
+  editor unless
+  `<config>/OpenCADStudio/plugins/opencad.lisp_and_ide/opencad_lisp_notice.json`
+  already holds today's date.
+- Install-phase rebuild removed (third commit on the branch): the old
+  `cargo_src_install --locked --bin OpenCADStudio` compiled part of the
+  application a second time, with and without the flag (`Dirty
+  ifc-lite-processing v30.0.0: the file <vendor>/core/src is missing`, then
+  `bim-drawing-ifc`, `ocs_io`, `ocs_commands`, `ocs_ui`, `ocs_mcp`,
+  `ocs_prefs` and the binary; 2 m 37 s to 3 m 22 s). Cause: that crate's
+  `build.rs` prints `cargo:rerun-if-changed` for `../core/src`,
+  `../geometry/src` and `../processing/src`, the layout of its upstream
+  repository, and beside the vendored crate those paths do not exist, so
+  cargo takes the crate for changed on EVERY invocation. The ebuilds now run
+  cargo once for the application and install `$(cargo_target_dir)/OpenCADStudio`
+  with `dobin` (flag off) or `doexe` into `/usr/lib64/opencadstudio` (flag
+  on). Any future second cargo run in the application workspace (a test
+  phase, a second binary) will pay that rebuild again. Rebuilt both ways:
+  no `Dirty` line and no cargo run in the install phase; the flag-off image
+  still equals the audit's 2026.49 image (20 entries, modes, every file but
+  the binary, NEEDED, `--version`, `--help`), the flag-on image has the same
+  32 entries, modes and symlink target as before the change, and the
+  `--serve` probe and its control pass again. `9999` rebuilt too, at upstream
+  `2e16d7e9b`: probe and control pass; the whole flag-on build took 598 s on
+  an otherwise idle machine (application 6 m 21 s, library 1 m 53 s, editor
+  1 m 24 s).
+
+## Upstream audit (2026-12-15)
+
+- Branch `claude/upstream-updates-2026-12-15`, started from the LISP-plugin
+  branch `claude/musing-nobel-9c298b` (`b81a1ac`) at the maintainer's choice,
+  which itself sits on the still unmerged 2026-12-12 audit (PR #47, both
+  checks green). Updated all 8 watcher deltas (zero held items):
+  - `app-misc/chatgpt-desktop`: `26.1209.22210` -> `26.1212.21740` (both debs matched the APT index; bundled libvips `8.18.7` -> `8.18.8` and sharp `0.35.5` -> `0.35.6`, otherwise the same 33/34 ELF objects, external NEEDED, `resources/native/*.node` and GLIBC_2.28 floor; new PDF character maps under `resources/cmaps`; Depends, desktop entry, AppArmor profile and copyright unchanged; smoke launch OK, also without `--no-sandbox`).
+  - `app-misc/grok-bot`: `1.11.1` -> `1.11.2` (`GROK_BOT_BUILD="fbd6f860e21a4bbff413c1768682f7b80d35cee2"`; both debs matched the APT index; same 127 files, 17 ELF objects, NEEDED, GLIBC_2.34; smoke launch OK).
+  - `app-misc/unsloth-desktop`: `0.1.933_beta` -> `0.1.934_beta` (GitHub digest matched, same 14 files, floor 2.34; not launched).
+  - `dev-util/grok-build-bin`: `2.0.15` -> `2.0.21` (decoded binaries matched the feed's `.sha256`; `Latest disabled` in the bwrap root; runtime 384 MiB, NEEDED glibc/libstdc++/libgcc_s/zlib, GLIBC_2.28).
+  - `games-emulation/shadps4-qtlauncher-bin`: `0_p20261209084435` -> `0_p20261212132754` (release `2026-12-12-588d2e3`, three commits on; digest matched, offset 944632, same 294 files and 130 ELF objects, floor 2.38; GUI start OK).
+  - `media-gfx/opencadstudio`: `2026.49-r1` -> `2026.51` with `USE=lisp`. The first build died in `src_unpack`: `cargo vendor --locked -s plugins/opencad-lisp-and-ide/Cargo.toml` -> "found duplicate version of package `dpi v0.1.1` vendored from two sources", because 2026.51's application lockfile pins `HakanSeven12/winit` `de4ce85b` while the plugin's lockfile still pins `iced-rs/winit` `05b8ff17` (in 2026.49 both pinned the latter). Fix in `2026.51` and `9999`: the application is vendored into `${ECARGO_VENDOR}` as before, the plugin's lockfile into `${ECARGO_HOME}/gentoo-lisp` (`OCS_LISP_VENDOR`), and `src_unpack` writes `plugins/opencad-lisp-and-ide/.cargo/config.toml` with `[source.gentoo] directory = <that directory>`, which cargo reads before `${CARGO_HOME}/config.toml` for builds started in the plugin directory. `opencaddocument` (`def3ebf3`) and `acadrust` (`5dc5c6c0`) are still the same commit in both lockfiles, so the wire schema matches. The plugin code moved to `src/app/plugin/external.rs` (same `<exe dir>/plugins` lookup), `plugin.toml` declares API 66, `stage-bundled.sh` is unchanged. Verified: flag-on image has the 2026.49-r1 layout; `--serve` through the `/usr/bin` symlink prints `Loaded plugin: OpenCAD LISP & IDE (opencad.lisp_and_ide 0.6.0)`, `{"op":"new"}` + `{"op":"run","cmd":"(entmake (list (cons 0 \"LINE\") (list 10 0.0 0.0 0.0) (list 11 10.0 10.0 0.0)))"}` answers `"added":1` and `{"op":"entities"}` lists one Line; with `OCS_BUNDLED_PLUGINS_DIR=/nonexistent` the same run answers `Unknown command` and no entity. GUI start OK, desktop entry and AppStream validate, hunspell patch applies with offsets (~127 lines), no rust-version notice. A `USE=-lisp` build completes with no QA notice and installs `/usr/bin/OpenCADStudio` alone. Flag-on build about 15 minutes with zapfast compiling beside it.
+  - `net-im/zapfast`: `0.22.0` -> `0.22.1` (`serde_json` 1.0.154 -> 1.0.157 and the egui pin `f10a3930` -> `b6bb69b8`; CRATES still 834, 48 git packages; test phase 2873 passed; NEEDED unchanged; GUI start OK).
+  - `net-misc/fluxcast`: `0.3.1` -> `0.3.2` (FFmpeg 9 no longer gets `-thread_queue_size` as an input option, strict-sink keepalive fix, `--doctor` reports missing pychromecast/upnpclient, Japanese; dependencies unchanged; the portable-fixes patch applies with offsets of 1 to 3 lines; unpatched suite 410 passed, patched the same 18 `test_wfd.py` failures as 0.3.1; the image reports 0.3.2).
+- Test-harness trap: fluxcast's new `tests/test_pypi_sysinstall.py` compares
+  `sys.executable` with what a child process prints, so running pytest as
+  `../venv/bin/python -m pytest` fails that one test in both trees. Call the
+  venv interpreter by absolute path.
+
+## Mister Download Manager on upstream 0.6.0 (2026-12-15)
+
+- Upstream released `v0.6.0` (`7968b2fa`, 2026-12-14), 892 commits after
+  `4328526e`, the base of the fork's `combined` (`a8c1f6e8`). The watcher had
+  this package as a `manual` 9999 entry, so nothing flagged it; the entry now
+  follows upstream's GitHub releases with `policy = "live"` and the baseline is
+  the release `combined` sits on (`0.6.0`).
+- Port, done in a separate worktree of the source checkout
+  (`git -C /home/edo/Downloads/DownloadManager worktree add -b combined-v0.6.0
+  <overlay>/.portage-tmp/mdm-port v0.6.0`, then `git cherry-pick --no-commit
+  a8c1f6e8`): 18 of the commit's 47 files conflicted (37 hunks in
+  `crates/engine/src/download.rs`, 35 in `i18n/en.tsv`). Result: one commit
+  `d145d1ab` on local branch `combined-v0.6.0`. The source checkout itself was
+  not touched: `combined` stays at `a8c1f6e8` with 20 files of uncommitted work
+  dated 2026-11-19 (Usenet download changes, `unix.rs`, `browsers.rs`, a
+  `tools/extension/pack.py`), which was NOT ported.
+- How Combine networks sits in 0.6.0: plain HTTP(S) downloads on a server that
+  takes ranges, and a video that comes as one file, use every ticked network
+  (each gets the wanted connections, 128 in all at most; the live connection
+  count of #2687 is kept per network in `wanted.rs`). FTP, the browser-like
+  connection, a server without ranges, videos in pieces, galleries, files
+  picked from a remote ZIP and requests that are no connection's own use the
+  first usable network. The fork's Linux clipboard fix was dropped: upstream
+  has its own (#2444). `/show networks` and `/show usenet` open the two
+  windows. Catalogs (`i18n/en.tsv`, 87 `.po` files) were regenerated with
+  `tools/i18n/extract.py`, changelog entries are `changes/combined*.md`.
+- Port checks: `cargo check --workspace --all-targets`, clippy as upstream's CI
+  runs it, `cargo fmt --check` and the i18n/changelog/lint tools pass.
+  `cargo test --workspace --no-fail-fast`: 3305 passed, 1 failed, 53 ignored;
+  the failure (`chrome::tests::linux_menu_at_the_bottom_right_stays_on_the_monitor`,
+  an egui "Dropped TexturesDelta" panic) is the same on a pristine `v0.6.0`
+  export on this host and goes away with `DISPLAY` unset. Re-run afterwards
+  from the committed tree with `DISPLAY` and `WAYLAND_DISPLAY` unset:
+  `cargo clippy --locked --workspace --all-targets -- -D warnings` exit 0, and
+  `cargo test --locked --workspace --no-fail-fast` 3306 passed, 0 failed,
+  53 ignored.
+- Ebuild (`9999`), following `tools/extension/pack.ps1` and
+  `tools/installer/build-linux.sh` at 0.6.0: the extension also carries
+  `popup-ui.js` and `popup-downloads.js`; the Chromium folder drops
+  `_locales/si`; manifests (now `"version": "0.0.0"` in the repo) are stamped
+  with `tools/release/version.py get addon` (and `addon_name` as Chromium's
+  `version_name` for a pre-release), run with `${EPYTHON}` from
+  `python-any-r1`; the one-colour tray icon is installed as
+  `hicolor/scalable/apps/misterdownloadmanager-symbolic.svg`; the desktop
+  entry gained `StartupWMClass` and `Keywords`. No new native dependency
+  (`yeslogic-fontconfig-sys` is only reached on Windows and macOS), same four
+  programs, `rust-version` still 1.98, `nmhost --package-manifests` unchanged.
+  This ebuild FAILS against the old `combined` (no `version.py`), so it must
+  land together with the fork's push.
+- Published 2026-12-15 on the user's go-ahead. The fork's old tip is kept as
+  the annotated tag `combined-pre-0.6.0` (`a8c1f6e8`); `combined` was then
+  force-pushed to `d145d1ab` with
+  `git push --force-with-lease=combined:a8c1f6e8 firesand combined-v0.6.0:combined`
+  from the source checkout (GitHub accepts the push from the shallow clone).
+  That checkout has no git identity configured, so `git tag -a` needs
+  `GIT_COMMITTER_NAME`/`GIT_COMMITTER_EMAIL` taken from the port commit.
+  Afterwards `ebuild ... clean unpack` with no override fetched `d145d1ab`
+  from GitHub. The checkout's own local `combined` still sits at `a8c1f6e8`
+  under the uncommitted work, so it has diverged from `firesand/combined`.
+- Build from the local branch: `EGIT_OVERRIDE_REPO_FIRESAND_MISTERDOWNLOADMANAGER=file:///home/edo/Downloads/DownloadManager
+  EGIT_OVERRIDE_BRANCH_FIRESAND_MISTERDOWNLOADMANAGER=combined-v0.6.0
+  DISTDIR="$PWD/.distfiles" PORTAGE_TMPDIR="$PWD/.portage-tmp" ... ebuild ... clean install`.
+  The source checkout is a SHALLOW clone (root `515cd55d`), so git-r3 fetching
+  from it into a fresh store dies with "rejected ... because shallow roots are
+  not allowed to be updated" / "not a valid SHA1"; the store under
+  `.distfiles/git3-src` already holds the fork's full history from GitHub and
+  accepts the fetch. Image: 83 files, NEEDED of the four programs unchanged,
+  only the pre-stripped QA notice.
+- From the image with `MDM_DATA_DIR` set: `misterdownloadmanager-cli get
+  https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.6.tar.xz --combine
+  eno2,wlp0s20f3` saved 140 MB in 2.0 s (91.1 MB Ethernet, 49.0 MB Wi-Fi, 8
+  connections each), SHA256 as published; `--adapter eno2` 3.0 s,
+  `--adapter wlp0s20f3` 5.5 s; `--combine eno2,nosuchif0` leaves the missing
+  adapter out and completes. Do NOT use `proof.ovh.net/files/100Mb.dat` as the
+  test file: after one 16-connection run it stopped answering this address
+  altogether (plain curl included), which first looked like a stall in the
+  port (85 of 100 MB, `connections: 0`).
+- Windows, on `Xvfb :97` under `dbus-run-session --` with scratch `HOME` and
+  `MDM_DATA_DIR`, captured with `import -display :97 -window root`: the main
+  window, `/show networks` (the shared table header with Network, Address,
+  Speed, Used, Limits; eno2 and Wi-Fi ticked) and `/show usenet` draw as
+  expected, no panic. In a script that starts Xvfb in the background, `wait`
+  must name the app's PID: a bare `wait` also waits for Xvfb and never returns.
+- NOT done here: a Usenet download against a real news server, a download
+  started from the window with Combine networks on, and a real `emerge`.
+- Licence re-check after both source builds (the `license` field of every
+  crate under `work/cargo_home/gentoo*`, plus upstream's ATTRIBUTION.md diff):
+  - `media-gfx/opencadstudio` was missing `LGPL-3+`: the application compiles
+    in `bim-drawing` and `bim-drawing-ifc` (OpenAEC-Foundation/open-bim-drawing,
+    LGPL-3.0-or-later). v2026.49's lockfile already had them, so the gap
+    predates 2026.51 and is also in PR #47's 2026.49 ebuild. Added to
+    `2026.51` and `9999`.
+  - `net-misc/misterdownloadmanager`: every crate expression of the 0.6.0
+    build is covered. 0.6.0 embeds browser logos
+    (`crates/app/assets/browsers/SOURCES.txt`): browser-logos' set is MIT,
+    Zen's and Helium's GPL-3.0, Floorp's MPL-2.0, Thorium's BSD-3-Clause,
+    LibreWolf's and Waterfox's repositories state no licence. `GPL-3` added
+    and the comment names them.
+- `opencadstudio-9999` was not built in full after the vendoring change, but
+  `ebuild ... clean unpack` at upstream `cb23ac3cc` passes: 857 crates in
+  `gentoo`, 535 in `gentoo-lisp`, and the plugin's `.cargo/config.toml` is
+  written.
+- Seen in passing, NOT fixed: `net-misc/fluxcast/fluxcast-9999.ebuild` still
+  names `fluxcast-0.2.8-portable-fixes.patch`, which was removed when 0.2.9
+  rebased the patch (only `fluxcast-0.3.0-portable-fixes.patch` exists), so
+  the live ebuild cannot prepare its sources. Whether the 0.3.0 patch applies
+  to upstream's HEAD was not checked.
+- Other manual/live entries looked at once: `sys-kernel/kernelsmith` has no
+  tag and its HEAD is still 2026-10-27; `sys-power/asusctl` and
+  `sys-power/supergfxctl` are left to the open PR #31.

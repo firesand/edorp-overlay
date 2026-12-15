@@ -5,7 +5,8 @@ EAPI=8
 
 # The release build needs the 1.92 that iced (git dependency) declares, but
 # serial_test 4 declares 1.93.1. It is only a dev-dependency, yet cargo vendor
-# copies it and the cargo QA check reads every vendored Cargo.toml.
+# copies it and the cargo QA check reads every vendored Cargo.toml. Nothing
+# in the LISP plugin's own lockfile declares more than 1.92.
 RUST_MIN_VER="1.93.1"
 
 inherit cargo desktop git-r3 optfeature xdg
@@ -24,10 +25,16 @@ LICENSE="GPL-3+"
 LICENSE+="
 	0BSD Apache-2.0 Apache-2.0-with-LLVM-exceptions BlueOak-1.0.0
 	Boost-1.0 BSD BSD-2 CC0-1.0 CDLA-Permissive-2.0 ISC LGPL-2.1+
-	MIT MIT-0 MPL-2.0 OFL-1.1 Unicode-3.0 Unlicense UoI-NCSA ZLIB
+	LGPL-3+ MIT MIT-0 MPL-2.0 OFL-1.1 Unicode-3.0 Unlicense UoI-NCSA ZLIB
 "
+# The OpenCAD LISP & IDE plugin is GPL-3.0-only; every crate licence in its
+# own lockfile is already listed above
+LICENSE+=" lisp? ( GPL-3 )"
 
 SLOT="0"
+# On by default: every bundle upstream publishes since 2026.49 carries the
+# plugin, so without it the package is short of upstream's own feature set
+IUSE="+lisp"
 
 BDEPEND="
 	virtual/pkgconfig
@@ -47,8 +54,17 @@ RDEPEND="
 	media-libs/vulkan-loader
 "
 
-# Upstream's release profile (strip = true) pre-strips the binary
-QA_PRESTRIPPED="usr/bin/OpenCADStudio"
+# Upstream's release profile (strip = true) pre-strips the binary, which
+# USE=lisp installs in a private directory instead of /usr/bin
+QA_PRESTRIPPED="
+	usr/bin/OpenCADStudio
+	usr/lib[^/]*/opencadstudio/OpenCADStudio
+"
+
+# Upstream's first-party plugin: a separate Cargo workspace with its own
+# lockfile that depends on ../../crates/ocs_plugin_api by path
+OCS_LISP_DIR="plugins/opencad-lisp-and-ide"
+OCS_LISP_VENDOR="${ECARGO_HOME}/gentoo-lisp"
 
 PATCHES=(
 	"${FILESDIR}/${PN}-2026.43-spellcheck-hunspell-dict-probe.patch"
@@ -73,6 +89,15 @@ src_unpack() {
 	pushd "${S}" > /dev/null || die
 	"${CARGO}" fetch || die
 	"${CARGO}" vendor "${ECARGO_VENDOR}" || die
+	if use lisp; then
+		# The plugin's lockfile gets a vendor directory of its own. Since
+		# 2026.51 it pins iced-rs/winit where the application pins a fork
+		# of it, and one directory cannot hold the same version of a crate
+		# (dpi, winit) from two sources: "cargo vendor -s" refuses.
+		"${CARGO}" fetch --manifest-path "${OCS_LISP_DIR}/Cargo.toml" || die
+		"${CARGO}" vendor --manifest-path "${OCS_LISP_DIR}/Cargo.toml" \
+			"${OCS_LISP_VENDOR}" || die
+	fi
 	popd > /dev/null || die
 	unset CARGO_HOME
 
@@ -83,16 +108,73 @@ src_unpack() {
 	fi
 
 	cargo_gen_config
+
+	if use lisp; then
+		# cargo reads .cargo/config.toml from the current directory upwards
+		# before the one in ${CARGO_HOME}, so the builds that src_compile
+		# starts inside the plugin directory take their crates from the
+		# plugin's own vendor directory.
+		mkdir -p "${S}/${OCS_LISP_DIR}/.cargo" || die
+		cat > "${S}/${OCS_LISP_DIR}/.cargo/config.toml" <<-EOF || die
+			[source.gentoo]
+			directory = "${OCS_LISP_VENDOR}"
+		EOF
+	fi
+}
+
+src_compile() {
+	# --locked: as in upstream's own release build; the lockfile pins the git
+	# dependencies to the revisions that src_unpack fetched.
+	# --bin: 2026.37 added src/bin/ocs_launcher.rs, a macOS-only helper that
+	# compiles to an empty main() everywhere else and is not installed.
+	cargo_src_compile --locked --bin OpenCADStudio
+
+	if use lisp; then
+		# The two steps of upstream's tools/stage-bundled.sh: the library
+		# first and without the GUI feature, so that it does not link iced,
+		# then the OCIDE editor. The $ORIGIN rpath that script adds is left
+		# out, neither object loads a library from its own directory.
+		pushd "${OCS_LISP_DIR}" > /dev/null || die
+		cargo_src_compile --locked --lib
+		cargo_src_compile --locked --bin opencad_lisp_ide --features ide-gui
+		popd > /dev/null || die
+	fi
 }
 
 src_install() {
-	# --locked: plain "cargo install" ignores Cargo.lock and re-resolves the
-	# git branch dependencies (iced_aw), which needs network access that the
-	# sandbox blocks; the lockfile pins them to the fetched revisions instead.
-	# --bin: 2026.37 added src/bin/ocs_launcher.rs, a macOS-only helper that
-	# compiles to an empty main() everywhere else; without this it would land
-	# in /usr/bin as a do-nothing binary.
-	cargo_src_install --locked --bin OpenCADStudio
+	# Not cargo_src_install: the build script of ifc-lite-processing watches
+	# ../core/src and other sibling directories of its upstream repository,
+	# which do not exist beside the vendored crate, so cargo takes the crate
+	# for changed on every run. A "cargo install" after src_compile would
+	# compile it and everything that depends on it a second time.
+	local bin="$(cargo_target_dir)/OpenCADStudio"
+
+	if use lisp; then
+		# The application looks for bundled plugins in "plugins" beside its
+		# own executable (bundled_plugins_dir() in src/app/plugin/external.rs).
+		# It finds that through /proc/self/exe, which resolves symlinks, so
+		# the real binary moves to a private directory and /usr/bin keeps a
+		# link to it.
+		local appdir="/usr/$(get_libdir)/${PN}"
+		local plugindir="${appdir}/plugins/opencad.lisp_and_ide"
+		local lisp_out="${OCS_LISP_DIR}/$(cargo_target_dir)"
+
+		exeinto "${appdir}"
+		doexe "${bin}"
+		dosym -r "${appdir}/OpenCADStudio" /usr/bin/OpenCADStudio
+
+		# The layout tools/stage-bundled.sh stages. plugin.toml goes in as
+		# it is: the rustc_version/acadrust_source match is only required
+		# of plugin API 4 to 13, and the plugin declares API 66 as of 2026.51.
+		exeinto "${plugindir}"
+		newexe "${lisp_out}/libopencad_lisp.so" opencad.lisp_and_ide.so
+		doexe "${lisp_out}/opencad_lisp_ide"
+		insinto "${plugindir}"
+		doins "${OCS_LISP_DIR}/plugin.toml"
+		doins -r "${OCS_LISP_DIR}/tutorials"
+	else
+		dobin "${bin}"
+	fi
 
 	dodoc README.md
 

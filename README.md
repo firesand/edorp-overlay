@@ -62,7 +62,7 @@ local machine configuration do not belong in the overlay.
   [firesand fork](https://github.com/firesand/misterdownloadmanager) of
   [upstream](https://github.com/anefzaoui/misterdownloadmanager). The fork's
   `combined` branch adds Plexo's Combine networks and Usenet (NZB) downloads
-  to upstream's `main` branch. Live ebuild `9999` only (`git-r3` +
+  to upstream's 0.6.0 release. Live ebuild `9999` only (`git-r3` +
   `cargo_live_src_unpack`); building needs Rust >= 1.98, CMake and clang.
   See the Mister Download Manager section.
 - `games-util/dlss-updater`: DLSS, XeSS and FSR DLL updater for Linux games
@@ -99,7 +99,7 @@ local machine configuration do not belong in the overlay.
   version in use on existing installs.
 - `dev-python/cobble`, `dev-python/mammoth`, `dev-python/pdfplumber`, and
   `dev-python/python-pptx`: optional MarkItDown dependencies for DOCX, PDF,
-  and PPTX conversion. `dev-python/mammoth` is packaged only at `1.13.0`:
+  and PPTX conversion. `dev-python/mammoth` is packaged only at `1.13.1`:
   MarkItDown 0.1.9 raised its pin to `mammoth>=1.12.2`, so the previously
   retained `1.11.0` could no longer satisfy anything and was dropped.
 - `app-emulation/linuxmameui`: imported from the local LinuxMAMEUI Gentoo
@@ -145,7 +145,7 @@ local machine configuration do not belong in the overlay.
 - `app-emulation/winboat`: WinBoat 0.9.2 prebuilt Electron app that runs
   Windows apps on Linux via Docker/Podman + FreeRDP
   ([upstream](https://www.winboat.app/)).
-- `media-gfx/opencadstudio`: OpenCADStudio 2026.48, a Rust/iced 2D/3D CAD
+- `media-gfx/opencadstudio`: OpenCADStudio 2026.51, a Rust/iced 2D/3D CAD
   application with DWG/DXF support
   ([source](https://github.com/HakanSeven12/OpenCADStudio)). The ebuild builds
   from the pinned git tag; Cargo dependencies (crates.io plus git dependencies
@@ -153,9 +153,17 @@ local machine configuration do not belong in the overlay.
   opencadgraph, acadrust, ifccad and solidcore) are fetched and vendored in
   `src_unpack` because upstream pins git revisions that the `CRATES` mechanism
   cannot express. Requires Rust >= 1.93.1 and `~amd64`
-  keywording (`metadata/package.accept_keywords/edorp-opencadstudio`).
-- `media-gfx/photocraft-ai`: PhotoCraft AI 0.23.1 beta 4
-  (`v0.23.1-ai-beta.4.0.1`, packaged as `0.23.1_beta4_p0_p1`),
+  keywording (`metadata/package.accept_keywords/edorp-opencadstudio`). The
+  `lisp` USE flag (on by default, as upstream's own bundles carry it since
+  2026.49) also builds upstream's OpenCAD LISP & IDE plugin from its separate
+  Cargo workspace under `plugins/`: AutoLISP-style scripting from the command
+  line and the OCIDE editor. The application only looks for bundled plugins
+  beside its own executable, so with the flag the real binary and the plugin
+  are installed in `/usr/lib64/opencadstudio/` and `/usr/bin/OpenCADStudio`
+  is a symlink to it; without the flag the binary goes to `/usr/bin` as
+  before.
+- `media-gfx/photocraft-ai`: PhotoCraft AI 0.24.2 beta 4
+  (`v0.24.2-ai-beta.4.0.2`, packaged as `0.24.2_beta4_p0_p2`),
   an unofficial community fork of the Rust PhotoCraft image editor with AI
   editing built into the interface
   ([source](https://github.com/BLEZZ0102/photocraft-ai)). Upstream only
@@ -205,7 +213,7 @@ local machine configuration do not belong in the overlay.
   `metadata/package.license/edorp-grok-bot`) and an eligible Cursor or SuperGrok
   account. `USE=suid` installs the setuid Chromium sandbox helper and
   `USE=apparmor` the vendor's profile.
-- `dev-util/grok-build-bin`: Grok Build 2.0.13, SpaceXAI's terminal coding agent
+- `dev-util/grok-build-bin`: Grok Build 2.0.21, SpaceXAI's terminal coding agent
   ([product page](https://grok.com/product/build),
   [docs](https://docs.grok.com/build/overview)). Installs the vendor's static
   `amd64`/`arm64` binary from the "unified" feed that its `install.sh` uses, as
@@ -232,7 +240,7 @@ local machine configuration do not belong in the overlay.
   edges, served on loopback and read in a browser
   ([source](https://github.com/evan-steinhilb/md2hd)). No npm dependencies;
   needs `~amd64` keywording (`metadata/package.accept_keywords/edorp-md2hd`).
-- `net-im/zapfast`: ZapFast 0.21.3, an unofficial native WhatsApp client
+- `net-im/zapfast`: ZapFast 0.22.1, an unofficial native WhatsApp client
   built with Rust and egui ([source](https://github.com/crmne/zapfast)).
   Built from pinned Cargo and git sources; needs `~amd64` keywording
   (`metadata/package.accept_keywords/edorp-zapfast`). Using an unofficial
@@ -437,8 +445,7 @@ Live-only: the ebuild builds the `combined` branch of
 [firesand/misterdownloadmanager](https://github.com/firesand/misterdownloadmanager)
 and fetches its crates during unpack. The fork's `main` mirrors upstream
 [Mister Download Manager](https://github.com/anefzaoui/misterdownloadmanager);
-`combined` is upstream's `main` branch, its development between releases
-(0.5.2 plus 114 commits on 2026-11-13, so newer than any release), plus:
+`combined` is upstream's 0.6.0 release (tag `v0.6.0`, 2026-12-14) plus:
 
 - Combine networks (Downloads → Combine networks…): a file download goes
   through several networks at once, such as Ethernet and Wi-Fi, each with its
@@ -448,7 +455,11 @@ and fetches its crates during unpack. The fork's `main` mirrors upstream
   `video-get` with the same option.
 - Usenet: Tasks → Open NZB file… downloads an NZB's files from the news
   server set in Tasks → Usenet server….
-- One fix: the clipboard watch's log warning each second.
+
+The fork's earlier fix for the clipboard watch is gone: 0.6.0 has its own.
+The upstream watcher follows upstream's releases for this package, so a new
+one shows up on the dashboard; taking it means porting `combined` onto the
+new tag in the fork first.
 
 ```bash
 echo "=net-misc/misterdownloadmanager-9999 **" | sudo tee \
@@ -459,10 +470,11 @@ sudo emerge -av net-misc/misterdownloadmanager
 It installs `misterdownloadmanager`, `misterdownloadmanager-cli`,
 `misterdownloadmanager-mcp` and the browsers' helper
 `misterdownloadmanager-nmhost`, a desktop entry (magnet links, `.torrent` and
-`.nzb` files) and the icon. The native messaging manifests for Chrome,
-Chromium, Edge and Firefox are installed for every user, as upstream's `.deb`
-and `.rpm` do, so the store's extension finds the program; an unpacked copy of
-the extension is in `/usr/share/misterdownloadmanager/`. These are the names
+`.nzb` files), the icon and the one-colour tray icon. The native messaging
+manifests for Chrome, Chromium, Edge and Firefox are installed for every user,
+as upstream's `.deb` and `.rpm` do, so the store's extension finds the
+program; an unpacked copy of the extension is in
+`/usr/share/misterdownloadmanager/`. These are the names
 an upstream package would use, so the two cannot be installed together; no
 such package exists in this overlay or its masters. Updates come through
 Portage: the program's own Update now leaves a copy in `/usr/bin` alone.
@@ -475,8 +487,9 @@ dependencies. yt-dlp, ffmpeg, gallery-dl and Node.js are optional;
 `pkg_postinst` lists what each one unlocks.
 
 Combine networks covers file downloads and videos that come as one file. A
-video in pieces (HLS, DASH), a gallery's pictures, FTP and a site that only
-lets a browser-like connection through use the first ticked network;
+video in pieces (HLS, DASH), a gallery's pictures, FTP, files picked from a
+remote ZIP, a server that takes no ranges and a site that only lets a
+browser-like connection through use the first ticked network;
 torrents, and what yt-dlp and gallery-dl fetch themselves, use the single
 adapter of Options → Proxy / Socks. Each combined network needs its own
 working route to the server.

@@ -5,6 +5,9 @@
 		<email>edo@example.com</email>
 		<name>Edo</name>
 	</maintainer>
+	<use>
+		<flag name="lisp">Build and install upstream's bundled OpenCAD LISP &amp; IDE plugin: AutoLISP-style scripting commands and the OCIDE editor</flag>
+	</use>
 	<upstream>
 		<remote-id type="github">HakanSeven12/OpenCADStudio</remote-id>
 	</upstream>
