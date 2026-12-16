@@ -116,6 +116,9 @@ src_test() {
 		"--ws=qt6"
 		"--compiler=${T}/fpc-wrapper"
 	)
+	# Not run: test-tzguard (new in 2.1). It expects a probe built without
+	# the timezone guard to crash on a malformed TZ file, but with FPC 3.2.2
+	# that probe often spins forever instead, and the script has no timeout.
 	emake -j1 \
 		FPC="${T}/fpc-wrapper" \
 		LAZBUILDOPTS="${lazopts[*]}" \
@@ -136,4 +139,13 @@ pkg_postinst() {
 	optfeature "Feral GameMode integration" games-util/gamemode
 	optfeature "Proton prefix management via Protontricks" app-emulation/protontricks
 	optfeature "Nerd Font icons in overlay UI" media-fonts/symbols-nerd-font
+	# Both are looked up at run time since 2.1. libXtst is dlopened for the
+	# gamepad's mouse pointer; without it GOverlay falls back to a pointer
+	# drawn inside its own window. WebP covers are converted by the first
+	# of dwebp, magick/convert or ffmpeg that is found.
+	optfeature "Gamepad mouse pointer on X11 and XWayland" \
+		x11-libs/libXtst
+	optfeature "WebP game cover images" \
+		"media-libs/libwebp[png]" "media-gfx/imagemagick[png,webp]" \
+		media-video/ffmpeg
 }
