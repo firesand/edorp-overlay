@@ -206,7 +206,7 @@ github = "benjamimgois/goverlay"
 use_max_tag = true
 include_regex = '^[0-9]+\.[0-9]+(?:\.[0-9]+)?$'
 policy = "review"
-note = "Check Makefile install rules, PasCube/PasVulkan bundled objects and licenses, and run logic_tests before bumping."
+note = "Check Makefile install rules, PasCube/PasVulkan bundled objects and licenses, and run logic_tests before bumping. Rebase files/*-isolate-bgmod-master-in-tests.patch (upstream has not taken it) and rename it with the version; it keeps the logic tests from picking up the /usr/libexec/bgmod of an already installed goverlay (unpatched 2.1.1 fails 32 of 210 tests on a host with 2.0), so run FEATURES=test while the previous version is still installed. Keep test-tzguard (2.1+) out of src_test: its unguarded probe is expected to crash on a malformed TZ file but can spin forever with FPC 3.2.2, and the script has no timeout. Since 2.1 gamepad navigation dlopens libSDL2-2.0.so.0 (already a dependency, with an evdev/joystick fallback) and libXtst.so.6 for its mouse pointer, and WebP covers are converted with dwebp, ImageMagick or ffmpeg; the last two are optfeature lines. Dlopened libraries and helper tools never show up in NEEDED, so on each bump diff every LoadLibrary name and every new string literal that is a command against the previous release."
 
 ["gui-apps/elephant"]
 source = "github"

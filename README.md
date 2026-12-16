@@ -69,7 +69,7 @@ local machine configuration do not belong in the overlay.
   ([source](https://github.com/Recol/DLSS-Updater#linux)). Repackages the
   upstream amd64 Flatpak executable with its Flet client for native Gentoo
   use; no Flatpak runtime is installed. Requires glibc and `~amd64`.
-- `games-util/goverlay`: Goverlay 2.0 Qt6 GUI for configuring MangoHud,
+- `games-util/goverlay`: Goverlay 2.1.1 Qt6 GUI for configuring MangoHud,
   vkBasalt, vkSumi, vkNemu, OptiScaler, DLSS-NR, HelixSR, Lossless Scaling
   (`lsfg-vk`), per-game `bgmod` wrappers, and the integrated PasCube
   Vulkan/CPU benchmark with PascubeDB leaderboard uploads
@@ -175,7 +175,7 @@ local machine configuration do not belong in the overlay.
   ebuild builds the `ai-main` branch of the
   [firesand fork](https://github.com/firesand/photocraft-ai), which adds
   OpenAI-compatible and ComfyUI image services. See the PhotoCraft AI section.
-- `media-gfx/photon-studio`: Photon Studio 0.1.88, Tenzen Studio's offline image
+- `media-gfx/photon-studio`: Photon Studio 0.1.91, Tenzen Studio's offline image
   editor with layers, retouching and PSD support
   ([upstream](https://tenzen.studio/photon/)). The ebuild extracts the pinned
   Linux x64 Flatpak release and launches its bundled Electron application
