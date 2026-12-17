@@ -2197,3 +2197,50 @@ local `PORTAGE_TMPDIR`.
 - Other manual/live entries looked at once: `sys-kernel/kernelsmith` has no
   tag and its HEAD is still 2026-10-27; `sys-power/asusctl` and
   `sys-power/supergfxctl` are left to the open PR #31.
+
+## Upstream audit (2026-12-17)
+
+- Branch `claude/upstream-updates-2026-12-17` off `main` `7cd620c`. The watcher
+  (nvchecker 2.20, run locally) reported 7 deltas, all updated (zero held
+  items). The manual, snapshot and live entries had not moved: Unigine's page
+  still says 1.1, `sys-kernel/kernelsmith` HEAD is still 2026-10-27,
+  upstream Mister Download Manager's newest release is still `v0.6.0`,
+  OpenCADStudio's `v2026.51`; `app-emulation/linuxmameui`'s upstream
+  repository still answers 404, so it cannot be compared;
+  `sys-power/asusctl`/`supergfxctl` stay with the open PR #31.
+  - `app-misc/chatgpt-desktop`: `26.1212.21740` -> `26.1212.42035` (both debs matched the APT index; bundled browser engine `159.0.8154.59` -> `159.0.8154.108`; same 3037/3038 files, 33/34 ELF objects, NEEDED, GLIBC_2.28 floor; `.node` modules and libvips byte-identical; smoke launch OK).
+  - `app-misc/claude-desktop`: `19.9903.1` -> `19.28495.1` (both debs matched the APT index; Electron stays `45.7.0`, bundled Claude Code CLI `2.1.345` -> `2.1.347`; same 105 files, 14 ELF objects, Depends, NEEDED, GLIBC_2.34 floor; staged, not launched).
+  - `app-misc/comfy-desktop`: `1.2.5` -> `1.3.0` (`BUILD_ID="261215j6adxhuvh"`, SHA512 matched the ToDesktop feed; despite the minor-version step only `app.asar`, `resources/lib/git_operations.py` and the changelog differ: 1460 files, Electron 45.3.2, floor 2.28, same `libpython3.so` QA notice; smoke launch OK).
+  - `app-misc/grok-bot`: `1.11.2` -> `1.11.3` (`GROK_BOT_BUILD="54b433c79d03a12404eb11ca3cb74992591d2e8a"`; both debs matched the APT index; same 127 files, 17 ELF objects, Electron 43.8.9, GLIBC_2.34; smoke launch OK).
+  - `app-misc/unsloth-desktop`: `0.1.934_beta` -> `0.1.935_beta` (GitHub digest matched, same 14 files, floor 2.34; not launched).
+  - `media-gfx/photon-studio`: `0.1.88` -> `0.1.91` (`FLATPAK_COMMIT` `0b8bd41c...`; no vendor checksum, the download's MD5 equals the server's ETag; same 410 Flatpak files / 175 image files, Electron 44.5.1, the 46 `dist/models` files and both licence file sets unchanged, floor 2.35; `app.asar` gains 24 translation catalogues in `dist-electron/photon-i18n`; CLI says 0.1.91; smoke launch OK).
+  - `games-util/goverlay`: `2.0` -> `2.1.1` (96 commits: one `bgmod` launch command for all games, gamepad navigation, MAKO 5.5, DLSS-NR 0.1.1; Makefile install rules, licence files and the prebuilt-object set unchanged; no new hard dependency: gamepad support dlopens `libSDL2-2.0.so.0` (already required, evdev/joystick fallback) and `libXtst.so.6` for its mouse pointer, and WebP covers go through `dwebp`, `magick`/`convert` or `ffmpeg`, so `x11-libs/libXtst` and the WebP tools became `optfeature` lines; other new external commands are `pgrep` and `xdg-open`; image = the installed 2.0's 199 files plus two icons; NEEDED of the five programs unchanged; desktop entry and AppStream validate; GUI start OK; `FEATURES=test` 210 of 210 with 2.0 still installed).
+- goverlay's logic tests and an installed goverlay: `FindMasterBGModDir` tries
+  the system locations first, so bgmod under test takes the host's
+  `/usr/libexec/bgmod` as master, overwrites itself with it and re-executes the
+  OLD binary. Unpatched 2.1.1 fails 32 of 210 tests on this host; with the 2.0
+  patch (guard on `GOVERLAY_TEST=1`) 5 still failed, because 2.1's new tests
+  start bgmod with an explicit `HOME`+`PATH` environment that drops the
+  variable. The patch now also recognises the sandbox by its
+  `goverlay_test_<n>` HOME. Proof of cause before touching the patch: the same
+  test binary passes 210 of 210 under
+  `bwrap --dev-bind / / --bind <empty dir> /usr/libexec`. So a goverlay bump
+  must run `FEATURES=test` while the previous version is still installed; a
+  clean CI host would never show this.
+- Upstream's new `test-tzguard` target is NOT in `src_test`: it expects a probe
+  built without the timezone guard to crash on a malformed TZ file, but with
+  FPC 3.2.2 the probe spun forever in 8 of 9 runs (one exit 216), and the
+  script has no timeout; inside `ebuild ... test` it hung until killed.
+- Scratch-tree trap: upstream's Makefile rebuilds `bgmod-uninstaller` only when
+  `bgmod-uninstaller.lpr` or `tzguard.pas` change, so after patching
+  `bgmod_resources.pas` a plain `make test-logic` reuses the stale helper and
+  reports two phantom uninstaller failures. Delete the binary first.
+- Looking for new run-time needs of a source build: my first pass grepped one
+  unit for `LoadLibrary` and a fixed list of process helpers, and missed
+  `libXtst` (in `gamepad_nav.pas`) and the `TryTool('dwebp', ...)` chain.
+  What found them: diff every `'lib*.so*'` literal between the two releases,
+  and intersect the NEW string literals with the commands on PATH
+  (`command -v`, then `qfile`). Most hits are noise (`free`, `realpath` as
+  libc imports, launcher names that are only compared), so read each one.
+- A minor-version step need not mean a new layout: `comfy-desktop` 1.3.0
+  differs from 1.2.5 in two files and the changelog.
