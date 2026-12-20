@@ -2244,3 +2244,50 @@ local `PORTAGE_TMPDIR`.
   libc imports, launcher names that are only compared), so read each one.
 - A minor-version step need not mean a new layout: `comfy-desktop` 1.3.0
   differs from 1.2.5 in two files and the changelog.
+
+## Upstream audit (2026-12-20)
+
+- Branch `claude/upstream-updates-2026-12-20` off `main` `a149cfb`. The watcher
+  (nvchecker 2.20, run locally) reported 8 deltas. Seven are bumped here; the
+  eighth, Mister Download Manager 0.6.1, has its own section below. The manual
+  entries had not moved: Unigine's page still says 1.1,
+  `sys-kernel/kernelsmith` HEAD is still 2026-10-27 with no tag,
+  `app-emulation/linuxmameui`'s upstream repository still answers 404;
+  `sys-power/asusctl`/`supergfxctl` stay with the open PR #31, which GitHub now
+  reports as conflicting with `main`.
+  - `app-emulation/hbmame`: `0.289.6` -> `0.289.8` (commit `7360792a44f11391b38fa6b54166fb0211afccf7`, "Files for 289.8"; `BARE_VERS` still 0.289). Upstream moved its CPS sources: `src/hbmame/video/cps1.cpp` -> `drivers/cps1_v.cpp`, `video/cps2.cpp` -> `drivers/cps2_v.cpp`, `includes/cps2.h` -> `drivers/cps2.h`, so all three patches failed with "can't find file to patch". Each defect is still in the moved file (`m_unknown1..3` under `MAME_DEBUG`, no `input.h` include, `CPS1config` without `bootleg_kludge`), so the patches were regenerated against the new paths and renamed `hbmame-0.289.8-*`. LTO build (global `USE=lto`, about 13 minutes beside a cargo test run): only the known bundled-zlib ODR notice; `-version` says `0.289.8 (automated)`, 9921 machines, `-validate sf2|ssf2|dino` exit 0, no missing libraries. The first two patches only matter with `MAME_DEBUG` (`USE=debug`), which was not built in full; instead each file was compiled alone with the build's own flags plus `-DMAME_DEBUG -fsyntax-only` (`make -s -f capcom.make config=release64 --eval 'pv: ; @echo $(CXX) $(ALL_CXXFLAGS)' pv` in `build/projects/sdl/hbmame/gmake-linux` prints them): patched files pass, the unpatched text fails on the three undeclared members and on the incomplete `input_manager` type.
+  - `app-misc/chatgpt-desktop`: `26.1212.42035` -> `26.1215.41732` (both debs matched the APT index; bundled browser engine `159.0.8154.108` -> `159.0.8154.113`; 13 new files, all documentation or `.d.ts`; same 33/34 ELF objects, NEEDED, GLIBC_2.28 floor; the postinst differs only in the re-exported APT signing key, same key id, which the ebuild does not install; smoke launch OK).
+  - `app-misc/claude-desktop`: `19.28495.1` -> `19.39161.4` (both debs matched the APT index; Electron stays `45.7.0`, bundled Claude Code CLI `2.1.347` -> `2.1.349`; same 105 files, 14 ELF objects, Depends, NEEDED, GLIBC_2.34 floor; the four `hidden-gpu-drivers` placeholders are installed; staged, not launched).
+  - `app-misc/grok-bot`: `1.11.3` -> `1.13.1` (`GROK_BOT_BUILD="18375552e40bd4e76c99b1e8d21b82c39d0a7ba6"`; both debs matched the APT index). NOT a plain rename, see below. Electron stays 43.8.9, 127 files, external NEEDED and GLIBC_2.34 floor unchanged; smoke launch OK.
+  - `app-misc/unsloth-desktop`: `0.1.935_beta` -> `0.1.939_beta` (GitHub digest matched; same 14 files, only the program and `install.sh` differ: uv cache repair, torch 2.14 on aarch64, ROCm 10; floor 2.34; not launched).
+  - `dev-util/grok-build-bin`: `2.0.21` -> `2.0.25` (both decoded binaries matched the feed's `agent-host-<ver>-linux-<arch>.sha256`; `grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]`; runtime 386 MiB with node 22.24.0 and deno 2.9.6, NEEDED glibc/libstdc++/libgcc_s/zlib, GLIBC_2.28; `Latest disabled` in the bwrap root).
+  - `media-gfx/photon-studio`: `0.1.91` -> `0.1.93` (`FLATPAK_COMMIT` `d73c37e6...`; no vendor checksum, the download's MD5 equals the server's ETag; same 410 Flatpak files / 175 image files, 6 changed, Electron 44.5.1, the 46 `dist/models` files and both licence file sets unchanged, floor 2.35 for what the ebuild installs; CLI says 0.1.93; smoke launch OK).
+- Grok Bot 1.13.1 ships two new native parts and drops five `sand-*.node`
+  addons:
+  - `resources/helpers/cursorsandbox` ("Sandboxing helper for Everysphere
+    shell-exec"), which the local execution daemon runs commands through.
+    Tested from the image with a policy file
+    `{"sandbox":{"type":"workspace_readwrite","cwd":"<dir>"}}` and
+    `--policy <file> --preflight-only -- /bin/true`: exit 0 here, with
+    user namespaces (newuidmap/newgidmap), Landlock ("ruleset fully enforced",
+    effective ABI 9 of the kernel's 11) and seccomp. Its own messages say it
+    refuses to continue when Landlock ABI 3 is missing, so the ebuild inherits
+    `linux-info` with `CONFIG_CHECK="~SECURITY_LANDLOCK"`. With
+    `CURSOR_SANDBOX_LINUX_BACKEND=bubblewrap` it runs `/usr/bin/bwrap`, and
+    without one it exits 2 ("no root-owned executable 'bwrap' was found on
+    PATH"): `sys-apps/bubblewrap` is an `optfeature`.
+  - `@anysphere/auth-linux` ("Linux TPM 2.0 (/dev/tpmrm0) DPoP hardware enclave
+    provider"), NEEDED glibc only. The main process asks `isAvailable()` and
+    otherwise creates a software key (`protection:"software"`), so it is not a
+    dependency; `pkg_postinst` mentions the `tss` group.
+- Pre-existing gap found on the way, NOT changed here: `app-emulation/mame` and
+  `app-emulation/hbmame` link `libpulse.so.0` and `libpipewire-0.3.so.0`
+  (MAME enables both by default on Linux) without declaring them. ::gentoo's
+  `games-emulation/mame` has `pulseaudio`/`pipewire` USE flags that set
+  `NO_USE_PULSEAUDIO`/`NO_USE_PIPEWIRE`.
+- Tools: the scratchpad was wiped by a reboot again, so the audit helpers now
+  live in `.portage-tmp/audit-tools/` (git-ignored, durable): the nvchecker
+  venv, `gate.sh` (the CI lint gate, with a saved baseline per run under
+  `out/`), `build.sh` (emerge-like scheduling and a timeout), `debx.sh`,
+  `cmp.sh`, `elfscan.py`/`elfdiff.py`, `asar.py` (ls/cat/grep) and the
+  download manager's `mdm-verify.sh`/`mdm-build.sh`.

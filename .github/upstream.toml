@@ -18,7 +18,7 @@ source = "regex"
 url = "https://hbmame.1emulation.com/"
 regex = 'HBMAME ([0-9]+\.[0-9]+\.[0-9]+) \(64-bit, cmd-line\)'
 policy = "manual"
-note = "Verify the MAME compatibility level before bumping."
+note = "Verify the MAME compatibility level before bumping (BARE_VERS in the makefile; the commit is the one titled 'Files for <ver>'). The three CPS patches follow upstream's file moves: 0.289.8 moved src/hbmame/video/cps1.cpp, video/cps2.cpp and includes/cps2.h to src/hbmame/drivers/cps1_v.cpp, cps2_v.cpp and cps2.h with the same three defects, so check each defect is still there, rebase and rename the patches, and build with USE=lto (the ODR fix only shows under LTO)."
 
 # The upstream repository is unavailable and SRC_URI is a local archive.
 ["app-emulation/linuxmameui"]
@@ -85,7 +85,7 @@ source = "regex"
 url = "https://api2.cursor.sh/updates/api/download/stable/linux-x64/sand"
 regex = '"version":"([0-9]+(?:\.[0-9]+)+)"'
 policy = "review"
-note = "Recheck the debUrl and commitSha from the release API, bundled licenses, and native GUI before bumping. Cross-check each deb against the SHA256 in https://downloads.cursor.com/aptrepo/dists/grok-bot/main/binary-<arch>/Packages, which the release feed itself does not provide; that index can lag the feed (it still listed 0.66.0 when 0.68.1 was released), in which case only the immutable build URL vouches for the deb."
+note = "Recheck the debUrl and commitSha from the release API, bundled licenses, and native GUI before bumping. Cross-check each deb against the SHA256 in https://downloads.cursor.com/aptrepo/dists/grok-bot/main/binary-<arch>/Packages, which the release feed itself does not provide; that index can lag the feed (it still listed 0.66.0 when 0.68.1 was released), in which case only the immutable build URL vouches for the deb. Compare the ELF set with the previous deb: 1.13.1 added resources/helpers/cursorsandbox (the local execution daemon's sandbox: Landlock ABI 3 by default, hence CONFIG_CHECK; a root-owned bwrap on PATH only with CURSOR_SANDBOX_LINUX_BACKEND=bubblewrap) and @anysphere/auth-linux (sign-in key in a TPM 2.0 through /dev/tpmrm0, software key otherwise), and dropped five sand-*.node addons. Run the helper from the image with --policy <file holding {\"sandbox\":{\"type\":\"workspace_readwrite\",\"cwd\":\"<dir>\"}}> --preflight-only -- /bin/true (exit 0 = usable, 2 = kernel lacks a feature)."
 
 ["app-misc/unsloth-desktop"]
 source = "github"
