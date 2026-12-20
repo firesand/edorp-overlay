@@ -62,7 +62,7 @@ local machine configuration do not belong in the overlay.
   [firesand fork](https://github.com/firesand/misterdownloadmanager) of
   [upstream](https://github.com/anefzaoui/misterdownloadmanager). The fork's
   `combined` branch adds Plexo's Combine networks and Usenet (NZB) downloads
-  to upstream's 0.6.0 release. Live ebuild `9999` only (`git-r3` +
+  to upstream's 0.6.1 release. Live ebuild `9999` only (`git-r3` +
   `cargo_live_src_unpack`); building needs Rust >= 1.98, CMake and clang.
   See the Mister Download Manager section.
 - `games-util/dlss-updater`: DLSS, XeSS and FSR DLL updater for Linux games
@@ -106,10 +106,11 @@ local machine configuration do not belong in the overlay.
   packaging. This currently uses a local `linuxmameui-0.1.0.tar.gz` distfile
   with `RESTRICT=fetch`, so it is not fully portable across machines until a
   release tarball or Git source URI exists.
-- `app-emulation/mame`: MAME 0.289-r1 ebuild imported from local LinuxMAMEUI
-  packaging.
-- `app-emulation/hbmame`: HBMAME 0.289.6 ebuild imported from local LinuxMAMEUI
-  packaging.
+- `app-emulation/mame`: MAME 0.289-r2 ebuild imported from local LinuxMAMEUI
+  packaging. `USE=pipewire` and `USE=pulseaudio` choose the PipeWire and
+  PulseAudio sound backends; SDL and PortAudio output are always built.
+- `app-emulation/hbmame`: HBMAME 0.289.8 ebuild imported from local LinuxMAMEUI
+  packaging, with the same two sound flags.
 - `app-emulation/mameuix`: modern Rust/egui frontend for MAME
   ([source](https://github.com/firesand/MAMEUIx)). Versioned ebuild `0.1.8`
   fetches GitHub tag `v0.1.8` plus crates via `CRATES`; live ebuild `9999`
@@ -175,7 +176,7 @@ local machine configuration do not belong in the overlay.
   ebuild builds the `ai-main` branch of the
   [firesand fork](https://github.com/firesand/photocraft-ai), which adds
   OpenAI-compatible and ComfyUI image services. See the PhotoCraft AI section.
-- `media-gfx/photon-studio`: Photon Studio 0.1.91, Tenzen Studio's offline image
+- `media-gfx/photon-studio`: Photon Studio 0.1.93, Tenzen Studio's offline image
   editor with layers, retouching and PSD support
   ([upstream](https://tenzen.studio/photon/)). The ebuild extracts the pinned
   Linux x64 Flatpak release and launches its bundled Electron application
@@ -212,8 +213,9 @@ local machine configuration do not belong in the overlay.
   (`metadata/package.accept_keywords/edorp-grok-bot`,
   `metadata/package.license/edorp-grok-bot`) and an eligible Cursor or SuperGrok
   account. `USE=suid` installs the setuid Chromium sandbox helper and
-  `USE=apparmor` the vendor's profile.
-- `dev-util/grok-build-bin`: Grok Build 2.0.21, SpaceXAI's terminal coding agent
+  `USE=apparmor` the vendor's profile. Since 1.13 the sandbox for commands
+  run on this computer needs Landlock (Linux 6.2 or later).
+- `dev-util/grok-build-bin`: Grok Build 2.0.25, SpaceXAI's terminal coding agent
   ([product page](https://grok.com/product/build),
   [docs](https://docs.grok.com/build/overview)). Installs the vendor's static
   `amd64`/`arm64` binary from the "unified" feed that its `install.sh` uses, as
@@ -445,7 +447,7 @@ Live-only: the ebuild builds the `combined` branch of
 [firesand/misterdownloadmanager](https://github.com/firesand/misterdownloadmanager)
 and fetches its crates during unpack. The fork's `main` mirrors upstream
 [Mister Download Manager](https://github.com/anefzaoui/misterdownloadmanager);
-`combined` is upstream's 0.6.0 release (tag `v0.6.0`, 2026-12-14) plus:
+`combined` is upstream's 0.6.1 release (tag `v0.6.1`, 2026-12-20) plus:
 
 - Combine networks (Downloads → Combine networks…): a file download goes
   through several networks at once, such as Ethernet and Wi-Fi, each with its

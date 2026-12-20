@@ -4,11 +4,14 @@ layouts as a One Definition Rule violation, which is fatal with -Werror=odr.
 Add the field so both definitions are identical. cps2 initialises the
 struct positionally with fewer entries, so the new field keeps its default.
 
---- a/src/hbmame/includes/cps2.h
-+++ b/src/hbmame/includes/cps2.h
-@@ -98,2 +98,4 @@
--	int out2_addr = 0;
-+	int out2_addr = 0;
+--- a/src/hbmame/drivers/cps2.h
++++ b/src/hbmame/drivers/cps2.h
+@@ -96,6 +96,8 @@
+ 	int in2_addr = 0;
+ 	int in3_addr = 0;
+ 	int out2_addr = 0;
 +
 +	int bootleg_kludge = 0;
  };
+ 
+ 

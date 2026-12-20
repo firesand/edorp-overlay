@@ -1,11 +1,12 @@
-diff --git a/src/hbmame/video/cps2.cpp b/src/hbmame/video/cps2.cpp
-index 7911dfe0a53..a0d1c5db321 100644
---- a/src/hbmame/video/cps2.cpp
-+++ b/src/hbmame/video/cps2.cpp
-@@ -4,6 +4,7 @@
+cps2_v.cpp calls machine().input().code_pressed() without including the
+header that defines input_manager.
+
+--- a/src/hbmame/drivers/cps2_v.cpp
++++ b/src/hbmame/drivers/cps2_v.cpp
+@@ -5,6 +5,7 @@
  
  *****************************************************************************************************************************/
- #include "includes/cps2.h"
+ #include "cps2.h"
 +#include "input.h"
  
  /********************************************************************

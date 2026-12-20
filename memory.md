@@ -2244,3 +2244,150 @@ local `PORTAGE_TMPDIR`.
   libc imports, launcher names that are only compared), so read each one.
 - A minor-version step need not mean a new layout: `comfy-desktop` 1.3.0
   differs from 1.2.5 in two files and the changelog.
+
+## Upstream audit (2026-12-20)
+
+- Branch `claude/upstream-updates-2026-12-20` off `main` `a149cfb`. The watcher
+  (nvchecker 2.20, run locally) reported 8 deltas. Seven are bumped here; the
+  eighth, Mister Download Manager 0.6.1, has its own section below. The manual
+  entries had not moved: Unigine's page still says 1.1,
+  `sys-kernel/kernelsmith` HEAD is still 2026-10-27 with no tag,
+  `app-emulation/linuxmameui`'s upstream repository still answers 404;
+  `sys-power/asusctl`/`supergfxctl` stay with the open PR #31, which GitHub now
+  reports as conflicting with `main`.
+  - `app-emulation/hbmame`: `0.289.6` -> `0.289.8` (commit `7360792a44f11391b38fa6b54166fb0211afccf7`, "Files for 289.8"; `BARE_VERS` still 0.289). Upstream moved its CPS sources: `src/hbmame/video/cps1.cpp` -> `drivers/cps1_v.cpp`, `video/cps2.cpp` -> `drivers/cps2_v.cpp`, `includes/cps2.h` -> `drivers/cps2.h`, so all three patches failed with "can't find file to patch". Each defect is still in the moved file (`m_unknown1..3` under `MAME_DEBUG`, no `input.h` include, `CPS1config` without `bootleg_kludge`), so the patches were regenerated against the new paths and renamed `hbmame-0.289.8-*`. LTO build (global `USE=lto`, about 13 minutes beside a cargo test run): two compiler-warning QA notices, the bundled-zlib ODR one and `plib::normal_distribution_t<double>::m_buf` used uninitialized in the netlist library (MAME 0.289's own builds show that second one too, plus an ODR notice in `z80scc.cpp`); `-version` says `0.289.8 (automated)`, 9921 machines, `-validate sf2|ssf2|dino` exit 0, no missing libraries. The first two patches only matter with `MAME_DEBUG` (`USE=debug`), which was not built in full; instead each file was compiled alone with the build's own flags plus `-DMAME_DEBUG -fsyntax-only` (`make -s -f capcom.make config=release64 --eval 'pv: ; @echo $(CXX) $(ALL_CXXFLAGS)' pv` in `build/projects/sdl/hbmame/gmake-linux` prints them): patched files pass, the unpatched text fails on the three undeclared members and on the incomplete `input_manager` type.
+  - `app-misc/chatgpt-desktop`: `26.1212.42035` -> `26.1215.41732` (both debs matched the APT index; bundled browser engine `159.0.8154.108` -> `159.0.8154.113`; 13 new files, all documentation or `.d.ts`; same 33/34 ELF objects, NEEDED, GLIBC_2.28 floor; the postinst differs only in the re-exported APT signing key, same key id, which the ebuild does not install; smoke launch OK).
+  - `app-misc/claude-desktop`: `19.28495.1` -> `19.39161.4` (both debs matched the APT index; Electron stays `45.7.0`, bundled Claude Code CLI `2.1.347` -> `2.1.349`; same 105 files, 14 ELF objects, Depends, NEEDED, GLIBC_2.34 floor; the four `hidden-gpu-drivers` placeholders are installed; staged, not launched).
+  - `app-misc/grok-bot`: `1.11.3` -> `1.13.1` (`GROK_BOT_BUILD="18375552e40bd4e76c99b1e8d21b82c39d0a7ba6"`; both debs matched the APT index). NOT a plain rename, see below. Electron stays 43.8.9, 127 files, external NEEDED and GLIBC_2.34 floor unchanged; smoke launch OK.
+  - `app-misc/unsloth-desktop`: `0.1.935_beta` -> `0.1.939_beta` (GitHub digest matched; same 14 files, only the program and `install.sh` differ: uv cache repair, torch 2.14 on aarch64, ROCm 10; floor 2.34; not launched).
+  - `dev-util/grok-build-bin`: `2.0.21` -> `2.0.25` (both decoded binaries matched the feed's `agent-host-<ver>-linux-<arch>.sha256`; `grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]`; runtime 386 MiB with node 22.24.0 and deno 2.9.6, NEEDED glibc/libstdc++/libgcc_s/zlib, GLIBC_2.28; `Latest disabled` in the bwrap root).
+  - `media-gfx/photon-studio`: `0.1.91` -> `0.1.93` (`FLATPAK_COMMIT` `d73c37e6...`; no vendor checksum, the download's MD5 equals the server's ETag; same 410 Flatpak files / 175 image files, 6 changed, Electron 44.5.1, the 46 `dist/models` files and both licence file sets unchanged, floor 2.35 for what the ebuild installs; CLI says 0.1.93; smoke launch OK).
+- Grok Bot 1.13.1 ships two new native parts and drops five `sand-*.node`
+  addons:
+  - `resources/helpers/cursorsandbox` ("Sandboxing helper for Everysphere
+    shell-exec"), which the local execution daemon runs commands through.
+    Tested from the image with a policy file
+    `{"sandbox":{"type":"workspace_readwrite","cwd":"<dir>"}}` and
+    `--policy <file> --preflight-only -- /bin/true`: exit 0 here, with
+    user namespaces (newuidmap/newgidmap), Landlock ("ruleset fully enforced",
+    effective ABI 9 of the kernel's 11) and seccomp. Its own messages say it
+    refuses to continue when Landlock ABI 3 is missing, so the ebuild inherits
+    `linux-info` with `CONFIG_CHECK="~SECURITY_LANDLOCK"`. With
+    `CURSOR_SANDBOX_LINUX_BACKEND=bubblewrap` it runs `/usr/bin/bwrap`, and
+    without one it exits 2 ("no root-owned executable 'bwrap' was found on
+    PATH"): `sys-apps/bubblewrap` is an `optfeature`.
+  - `@anysphere/auth-linux` ("Linux TPM 2.0 (/dev/tpmrm0) DPoP hardware enclave
+    provider"), NEEDED glibc only. The main process asks `isAvailable()` and
+    otherwise creates a software key (`protection:"software"`), so it is not a
+    dependency; `pkg_postinst` mentions the `tss` group.
+- Audio libraries (done the same day, on the maintainer's request, as two extra
+  commits): `app-emulation/mame` and `app-emulation/hbmame` linked
+  `libpulse.so.0` and `libpipewire-0.3.so.0` without declaring them. MAME's
+  build scripts enable PulseAudio on Linux unconditionally (a build without
+  libpulse fails) and PipeWire whenever `pkg-config --exists libpipewire-0.3`
+  succeeds (automagic). Both ebuilds now have `pipewire` and `pulseaudio` USE
+  flags, as ::gentoo's `games-emulation/mame` does, with
+  `NO_USE_PIPEWIRE`/`NO_USE_PULSEAUDIO` set from them and
+  `media-video/pipewire` / `media-libs/libpulse` behind them. `pulseaudio` is a
+  global flag; `pipewire` is not in `use.desc`, so both `metadata.xml` files
+  describe it (pkgcheck's `UnknownUseFlags` caught the omission). PortAudio
+  stays as it was: MAME builds its bundled copy against ALSA, no external
+  library. `mame` became `0.289-r2`; `hbmame-0.289.8` was not yet in `main`, so
+  it has no revision bump.
+  - Builds (LTO): `hbmame` with both flags on has the same NEEDED list as
+    before; with both off it links neither library and `-showusage` offers
+    `sdl, portaudio or none`; `mame-0.289-r2` with this machine's flags
+    (`pipewire`, and `-pulseaudio` from `make.conf`) links PipeWire only, has
+    the same 2336 files as the installed `-r1` and offers
+    `sdl, portaudio, pipewire or none`. A two-second run of the ROM-less `pong`
+    works with `-sound pipewire` and `-sound sdl`; `-sound pulse` prints
+    "Value pulse not supported for option sound - falling back to auto".
+    Not built: `mame` with `pulseaudio` on or with both off.
+  - So the maintainer's own MAME changes at the next rebuild: it had linked
+    PulseAudio against the global `-pulseaudio`, and no longer does. The
+    default output does not change: with no `-sound` option both the installed
+    `-r1` and the staged `-r2` print "Audio: Driver is alsa" (SDL). The
+    installed `-r1` offers `sdl, portaudio, pulse, pipewire or none`.
+  - Other users: Gentoo's desktop profiles enable both flags
+    (`targets/desktop/make.defaults`), so they build what they built before;
+    a profile with neither flag now gets SDL and PortAudio output only, where
+    PipeWire used to be picked up whenever it was installed.
+  - `.portage-tmp/audit-tools/mame-audio-builds.sh` runs that matrix and saves
+    each build's NEEDED list under `out/`.
+- Tools: the scratchpad was wiped by a reboot again, so the audit helpers now
+  live in `.portage-tmp/audit-tools/` (git-ignored, durable): the nvchecker
+  venv, `gate.sh` (the CI lint gate, with a saved baseline per run under
+  `out/`), `build.sh` (emerge-like scheduling and a timeout), `debx.sh`,
+  `cmp.sh`, `elfscan.py`/`elfdiff.py`, `asar.py` (ls/cat/grep) and the
+  download manager's `mdm-verify.sh`/`mdm-build.sh`.
+
+## Mister Download Manager on upstream 0.6.1 (2026-12-20)
+
+- Upstream released `v0.6.1` (`1783656c`, 2026-12-20), 74 commits after
+  `v0.6.0`. The watcher's `live` entry flagged it, as intended since 12-15.
+- Port, in a separate worktree of the source checkout
+  (`git fetch --depth=1 origin tag v0.6.1`, then
+  `git worktree add -b combined-v0.6.1 <overlay>/.portage-tmp/mdm-port v0.6.1`
+  and `git cherry-pick --no-commit d145d1ab`): only the catalogs conflicted
+  (`i18n/en.tsv`, `mdm.pot`, 86 `.po` files). They were taken from 0.6.1 and
+  regenerated with `tools/i18n/extract.py` (3580 texts, the same 178 added
+  rows as on 0.6.0). The other 53 files of the commit merged by themselves, and
+  `git range-diff v0.6.0..d145d1ab v0.6.1..<port> -- . ':!i18n' ':!Cargo.lock'`
+  shows no difference outside the commit message, so the fork's own changes are
+  the same on both releases. `Cargo.lock` is 0.6.1's plus `mdm-usenet`, whose
+  entry had to carry the new workspace version before `--locked` worked.
+  Result: one commit on local branch `combined-v0.6.1`. The source checkout's
+  working tree (20 changed files) and its local `combined` (`a8c1f6e8`) were
+  not touched.
+- Port checks, with `DISPLAY` and `WAYLAND_DISPLAY` unset: `cargo fmt --all
+  --check`, `cargo clippy --locked --workspace --all-targets -- -D warnings`
+  and `cargo test --locked --workspace --no-fail-fast` (3391 passed, 0 failed,
+  56 ignored; the fork's `tests/networks.rs` and `mdm-usenet` suites ran).
+  Upstream's script checks pass too: `extract.py --check`, `po.py check`,
+  `version.py check` (0.6.1), the `tools/release`, `tools/ci` and `tools/i18n`
+  unit tests, `reviewed_guard.py --base v0.6.1`.
+- What 0.6.1 changes for packaging: nothing in the ebuild.
+  `tools/installer/build-linux.sh` and `tools/extension/pack.ps1` are unchanged,
+  the extension changes are translations plus three scripts the ebuild already
+  copies, `rust-version` stays 1.98, `ATTRIBUTION.md` and the browser-logo
+  sources are unchanged. `accesskit`, `accesskit_consumer` and
+  `accesskit_android` now come from a git fork (`anefzaoui/accesskit`, one
+  Android change); the live ebuild vendors git sources at unpack by itself.
+  No new external program: the only new `Command::new` calls start the app
+  itself in tests, and `yt-dlp` is already an `optfeature`.
+- Building the ebuild from the local branch first died in `git-r3` ("shallow
+  roots are not allowed to be updated"): the store under `.distfiles/git3-src`
+  had the fork's history up to 0.6.0 only, and the checkout's `v0.6.1` is a
+  one-commit shallow root. Fetching upstream's tag with full history straight
+  into the store fixed it:
+  `git --git-dir=.distfiles/git3-src/firesand_misterdownloadmanager.git fetch https://github.com/anefzaoui/misterdownloadmanager.git '+refs/tags/v0.6.1:refs/tags/v0.6.1'`.
+- Ebuild built from the local branch (`.portage-tmp/audit-tools/mdm-build.sh
+  combined-v0.6.1`, i.e. the two `EGIT_OVERRIDE_*` variables and
+  `DISTDIR=$PWD/.distfiles`): the build tree's HEAD is the port commit, cargo
+  finished in 11m 54s, image 83 files with the same file list as the installed
+  0.6.0 build, `mdm-cli 0.6.1` and `misterdownloadmanager-mcp 0.6.1`, the
+  Chromium manifest and the Firefox `.xpi` both stamped 0.6.1, NEEDED of the
+  four programs unchanged, no missing library, only the pre-stripped QA notice.
+- Licences: `Cargo.lock` at 0.6.1 lists the same 1002 packages and versions as
+  at 0.6.0 (the three accesskit crates changed source only, still
+  `MIT OR Apache-2.0`), and the port adds `mdm-usenet` as before, so `LICENSE`
+  stays as it is.
+- From the image with `MDM_DATA_DIR` set:
+  `misterdownloadmanager-cli get https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.6.tar.xz --combine eno2,wlp0s20f3`
+  saved 140 MB in 2.6 s (95.0 MB Ethernet, 38.6 MB Wi-Fi), SHA256 as
+  published; `--adapter eno2` 3.6 s; `--combine eno2,nosuchif0` leaves the
+  missing adapter out and completes. On `Xvfb :97` the main window,
+  `/show networks` (Network, Address, Speed, Used, Limits; Wi-Fi and Ethernet
+  ticked, tailscale0 listed) and `/show usenet` draw without a panic;
+  captures are in `.portage-tmp/mdm-shots/0.6.1-*.png`.
+- NOT done: a Usenet download against a real news server, a download started
+  from the window, and a real `emerge` from the pushed fork.
+- Published 2026-12-20 on the maintainer's go-ahead. The fork's previous tip
+  is kept as the annotated tag `combined-pre-0.6.1` (`d145d1ab`); `combined`
+  was then moved to the port (`6570fcdf`) with
+  `git push --force-with-lease=combined:d145d1ab... firesand combined-v0.6.1:combined`
+  from the source checkout (GitHub again accepted the push from the shallow
+  clone). Afterwards `ebuild ... clean unpack` with no override fetched
+  `6570fcdf` from GitHub (`version = "0.6.1"`, 982 crates vendored). The
+  checkout's own local `combined` still sits at `a8c1f6e8` under the
+  uncommitted work.
