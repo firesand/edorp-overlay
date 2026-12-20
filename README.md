@@ -106,10 +106,11 @@ local machine configuration do not belong in the overlay.
   packaging. This currently uses a local `linuxmameui-0.1.0.tar.gz` distfile
   with `RESTRICT=fetch`, so it is not fully portable across machines until a
   release tarball or Git source URI exists.
-- `app-emulation/mame`: MAME 0.289-r1 ebuild imported from local LinuxMAMEUI
-  packaging.
+- `app-emulation/mame`: MAME 0.289-r2 ebuild imported from local LinuxMAMEUI
+  packaging. `USE=pipewire` and `USE=pulseaudio` choose the PipeWire and
+  PulseAudio sound backends; SDL and PortAudio output are always built.
 - `app-emulation/hbmame`: HBMAME 0.289.8 ebuild imported from local LinuxMAMEUI
-  packaging.
+  packaging, with the same two sound flags.
 - `app-emulation/mameuix`: modern Rust/egui frontend for MAME
   ([source](https://github.com/firesand/MAMEUIx)). Versioned ebuild `0.1.8`
   fetches GitHub tag `v0.1.8` plus crates via `CRATES`; live ebuild `9999`

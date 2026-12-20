@@ -2255,7 +2255,7 @@ local `PORTAGE_TMPDIR`.
   `app-emulation/linuxmameui`'s upstream repository still answers 404;
   `sys-power/asusctl`/`supergfxctl` stay with the open PR #31, which GitHub now
   reports as conflicting with `main`.
-  - `app-emulation/hbmame`: `0.289.6` -> `0.289.8` (commit `7360792a44f11391b38fa6b54166fb0211afccf7`, "Files for 289.8"; `BARE_VERS` still 0.289). Upstream moved its CPS sources: `src/hbmame/video/cps1.cpp` -> `drivers/cps1_v.cpp`, `video/cps2.cpp` -> `drivers/cps2_v.cpp`, `includes/cps2.h` -> `drivers/cps2.h`, so all three patches failed with "can't find file to patch". Each defect is still in the moved file (`m_unknown1..3` under `MAME_DEBUG`, no `input.h` include, `CPS1config` without `bootleg_kludge`), so the patches were regenerated against the new paths and renamed `hbmame-0.289.8-*`. LTO build (global `USE=lto`, about 13 minutes beside a cargo test run): only the known bundled-zlib ODR notice; `-version` says `0.289.8 (automated)`, 9921 machines, `-validate sf2|ssf2|dino` exit 0, no missing libraries. The first two patches only matter with `MAME_DEBUG` (`USE=debug`), which was not built in full; instead each file was compiled alone with the build's own flags plus `-DMAME_DEBUG -fsyntax-only` (`make -s -f capcom.make config=release64 --eval 'pv: ; @echo $(CXX) $(ALL_CXXFLAGS)' pv` in `build/projects/sdl/hbmame/gmake-linux` prints them): patched files pass, the unpatched text fails on the three undeclared members and on the incomplete `input_manager` type.
+  - `app-emulation/hbmame`: `0.289.6` -> `0.289.8` (commit `7360792a44f11391b38fa6b54166fb0211afccf7`, "Files for 289.8"; `BARE_VERS` still 0.289). Upstream moved its CPS sources: `src/hbmame/video/cps1.cpp` -> `drivers/cps1_v.cpp`, `video/cps2.cpp` -> `drivers/cps2_v.cpp`, `includes/cps2.h` -> `drivers/cps2.h`, so all three patches failed with "can't find file to patch". Each defect is still in the moved file (`m_unknown1..3` under `MAME_DEBUG`, no `input.h` include, `CPS1config` without `bootleg_kludge`), so the patches were regenerated against the new paths and renamed `hbmame-0.289.8-*`. LTO build (global `USE=lto`, about 13 minutes beside a cargo test run): two compiler-warning QA notices, the bundled-zlib ODR one and `plib::normal_distribution_t<double>::m_buf` used uninitialized in the netlist library (MAME 0.289's own builds show that second one too, plus an ODR notice in `z80scc.cpp`); `-version` says `0.289.8 (automated)`, 9921 machines, `-validate sf2|ssf2|dino` exit 0, no missing libraries. The first two patches only matter with `MAME_DEBUG` (`USE=debug`), which was not built in full; instead each file was compiled alone with the build's own flags plus `-DMAME_DEBUG -fsyntax-only` (`make -s -f capcom.make config=release64 --eval 'pv: ; @echo $(CXX) $(ALL_CXXFLAGS)' pv` in `build/projects/sdl/hbmame/gmake-linux` prints them): patched files pass, the unpatched text fails on the three undeclared members and on the incomplete `input_manager` type.
   - `app-misc/chatgpt-desktop`: `26.1212.42035` -> `26.1215.41732` (both debs matched the APT index; bundled browser engine `159.0.8154.108` -> `159.0.8154.113`; 13 new files, all documentation or `.d.ts`; same 33/34 ELF objects, NEEDED, GLIBC_2.28 floor; the postinst differs only in the re-exported APT signing key, same key id, which the ebuild does not install; smoke launch OK).
   - `app-misc/claude-desktop`: `19.28495.1` -> `19.39161.4` (both debs matched the APT index; Electron stays `45.7.0`, bundled Claude Code CLI `2.1.347` -> `2.1.349`; same 105 files, 14 ELF objects, Depends, NEEDED, GLIBC_2.34 floor; the four `hidden-gpu-drivers` placeholders are installed; staged, not launched).
   - `app-misc/grok-bot`: `1.11.3` -> `1.13.1` (`GROK_BOT_BUILD="18375552e40bd4e76c99b1e8d21b82c39d0a7ba6"`; both debs matched the APT index). NOT a plain rename, see below. Electron stays 43.8.9, 127 files, external NEEDED and GLIBC_2.34 floor unchanged; smoke launch OK.
@@ -2280,11 +2280,40 @@ local `PORTAGE_TMPDIR`.
     provider"), NEEDED glibc only. The main process asks `isAvailable()` and
     otherwise creates a software key (`protection:"software"`), so it is not a
     dependency; `pkg_postinst` mentions the `tss` group.
-- Pre-existing gap found on the way, NOT changed here: `app-emulation/mame` and
-  `app-emulation/hbmame` link `libpulse.so.0` and `libpipewire-0.3.so.0`
-  (MAME enables both by default on Linux) without declaring them. ::gentoo's
-  `games-emulation/mame` has `pulseaudio`/`pipewire` USE flags that set
-  `NO_USE_PULSEAUDIO`/`NO_USE_PIPEWIRE`.
+- Audio libraries (done the same day, on the maintainer's request, as two extra
+  commits): `app-emulation/mame` and `app-emulation/hbmame` linked
+  `libpulse.so.0` and `libpipewire-0.3.so.0` without declaring them. MAME's
+  build scripts enable PulseAudio on Linux unconditionally (a build without
+  libpulse fails) and PipeWire whenever `pkg-config --exists libpipewire-0.3`
+  succeeds (automagic). Both ebuilds now have `pipewire` and `pulseaudio` USE
+  flags, as ::gentoo's `games-emulation/mame` does, with
+  `NO_USE_PIPEWIRE`/`NO_USE_PULSEAUDIO` set from them and
+  `media-video/pipewire` / `media-libs/libpulse` behind them. `pulseaudio` is a
+  global flag; `pipewire` is not in `use.desc`, so both `metadata.xml` files
+  describe it (pkgcheck's `UnknownUseFlags` caught the omission). PortAudio
+  stays as it was: MAME builds its bundled copy against ALSA, no external
+  library. `mame` became `0.289-r2`; `hbmame-0.289.8` was not yet in `main`, so
+  it has no revision bump.
+  - Builds (LTO): `hbmame` with both flags on has the same NEEDED list as
+    before; with both off it links neither library and `-showusage` offers
+    `sdl, portaudio or none`; `mame-0.289-r2` with this machine's flags
+    (`pipewire`, and `-pulseaudio` from `make.conf`) links PipeWire only, has
+    the same 2336 files as the installed `-r1` and offers
+    `sdl, portaudio, pipewire or none`. A two-second run of the ROM-less `pong`
+    works with `-sound pipewire` and `-sound sdl`; `-sound pulse` prints
+    "Value pulse not supported for option sound - falling back to auto".
+    Not built: `mame` with `pulseaudio` on or with both off.
+  - So the maintainer's own MAME changes at the next rebuild: it had linked
+    PulseAudio against the global `-pulseaudio`, and no longer does. The
+    default output does not change: with no `-sound` option both the installed
+    `-r1` and the staged `-r2` print "Audio: Driver is alsa" (SDL). The
+    installed `-r1` offers `sdl, portaudio, pulse, pipewire or none`.
+  - Other users: Gentoo's desktop profiles enable both flags
+    (`targets/desktop/make.defaults`), so they build what they built before;
+    a profile with neither flag now gets SDL and PortAudio output only, where
+    PipeWire used to be picked up whenever it was installed.
+  - `.portage-tmp/audit-tools/mame-audio-builds.sh` runs that matrix and saves
+    each build's NEEDED list under `out/`.
 - Tools: the scratchpad was wiped by a reboot again, so the audit helpers now
   live in `.portage-tmp/audit-tools/` (git-ignored, durable): the nvchecker
   venv, `gate.sh` (the CI lint gate, with a saved baseline per run under
