@@ -2382,8 +2382,12 @@ local `PORTAGE_TMPDIR`.
   captures are in `.portage-tmp/mdm-shots/0.6.1-*.png`.
 - NOT done: a Usenet download against a real news server, a download started
   from the window, and a real `emerge` from the pushed fork.
-- Publishing is the maintainer's call and had NOT happened when this was
-  written: tag the fork's tip `d145d1ab` as `combined-pre-0.6.1`, then
-  `git push --force-with-lease=combined:d145d1ab firesand combined-v0.6.1:combined`
-  from the source checkout. This overlay commit (README and the 0.6.1
-  baseline) is only true once that push is done.
+- Published 2026-12-20 on the maintainer's go-ahead. The fork's previous tip
+  is kept as the annotated tag `combined-pre-0.6.1` (`d145d1ab`); `combined`
+  was then moved to the port (`6570fcdf`) with
+  `git push --force-with-lease=combined:d145d1ab... firesand combined-v0.6.1:combined`
+  from the source checkout (GitHub again accepted the push from the shallow
+  clone). Afterwards `ebuild ... clean unpack` with no override fetched
+  `6570fcdf` from GitHub (`version = "0.6.1"`, 982 crates vendored). The
+  checkout's own local `combined` still sits at `a8c1f6e8` under the
+  uncommitted work.
