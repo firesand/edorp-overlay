@@ -3,11 +3,11 @@
 
 EAPI=8
 
-inherit desktop optfeature pax-utils unpacker xdg
+inherit desktop linux-info optfeature pax-utils unpacker xdg
 
 # The official release feed pins this version to a specific build. Its
 # download URLs are immutable, unlike the latest-download endpoint.
-GROK_BOT_BUILD="54b433c79d03a12404eb11ca3cb74992591d2e8a"
+GROK_BOT_BUILD="18375552e40bd4e76c99b1e8d21b82c39d0a7ba6"
 GROK_BOT_URI="https://downloads.cursor.com/grokbot/stable/${GROK_BOT_BUILD}/linux"
 
 DESCRIPTION="Grok Bot desktop client for persistent cloud AI agents"
@@ -64,6 +64,12 @@ RDEPEND="
 
 QA_PREBUILT="opt/${PN}/*"
 
+# Since 1.13 the local execution daemon runs commands through
+# resources/helpers/cursorsandbox, which refuses to start one without
+# Landlock ABI 3.
+CONFIG_CHECK="~SECURITY_LANDLOCK"
+WARNING_SECURITY_LANDLOCK="Grok Bot's sandbox for local commands needs Landlock (Linux 6.2 or later)."
+
 pkg_pretend() {
 	use elibc_glibc || die "The upstream Electron binary and native modules require glibc"
 }
@@ -106,5 +112,9 @@ pkg_postinst() {
 	if use apparmor; then
 		elog "Load the profile with: apparmor_parser -r -T -W /etc/apparmor.d/grok-bot"
 	fi
+	elog "The sign-in key is kept in a TPM 2.0 when your user may open /dev/tpmrm0"
+	elog "(the tss group); otherwise Grok Bot falls back to a software key."
 	optfeature "credential storage in a desktop keyring" virtual/secret-service
+	optfeature "the sandbox's bubblewrap backend (CURSOR_SANDBOX_LINUX_BACKEND=bubblewrap)" \
+		sys-apps/bubblewrap
 }
