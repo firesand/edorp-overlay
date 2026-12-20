@@ -2291,3 +2291,70 @@ local `PORTAGE_TMPDIR`.
   `out/`), `build.sh` (emerge-like scheduling and a timeout), `debx.sh`,
   `cmp.sh`, `elfscan.py`/`elfdiff.py`, `asar.py` (ls/cat/grep) and the
   download manager's `mdm-verify.sh`/`mdm-build.sh`.
+
+## Mister Download Manager on upstream 0.6.1 (2026-12-20)
+
+- Upstream released `v0.6.1` (`1783656c`, 2026-12-20), 74 commits after
+  `v0.6.0`. The watcher's `live` entry flagged it, as intended since 12-15.
+- Port, in a separate worktree of the source checkout
+  (`git fetch --depth=1 origin tag v0.6.1`, then
+  `git worktree add -b combined-v0.6.1 <overlay>/.portage-tmp/mdm-port v0.6.1`
+  and `git cherry-pick --no-commit d145d1ab`): only the catalogs conflicted
+  (`i18n/en.tsv`, `mdm.pot`, 86 `.po` files). They were taken from 0.6.1 and
+  regenerated with `tools/i18n/extract.py` (3580 texts, the same 178 added
+  rows as on 0.6.0). The other 53 files of the commit merged by themselves, and
+  `git range-diff v0.6.0..d145d1ab v0.6.1..<port> -- . ':!i18n' ':!Cargo.lock'`
+  shows no difference outside the commit message, so the fork's own changes are
+  the same on both releases. `Cargo.lock` is 0.6.1's plus `mdm-usenet`, whose
+  entry had to carry the new workspace version before `--locked` worked.
+  Result: one commit on local branch `combined-v0.6.1`. The source checkout's
+  working tree (20 changed files) and its local `combined` (`a8c1f6e8`) were
+  not touched.
+- Port checks, with `DISPLAY` and `WAYLAND_DISPLAY` unset: `cargo fmt --all
+  --check`, `cargo clippy --locked --workspace --all-targets -- -D warnings`
+  and `cargo test --locked --workspace --no-fail-fast` (3391 passed, 0 failed,
+  56 ignored; the fork's `tests/networks.rs` and `mdm-usenet` suites ran).
+  Upstream's script checks pass too: `extract.py --check`, `po.py check`,
+  `version.py check` (0.6.1), the `tools/release`, `tools/ci` and `tools/i18n`
+  unit tests, `reviewed_guard.py --base v0.6.1`.
+- What 0.6.1 changes for packaging: nothing in the ebuild.
+  `tools/installer/build-linux.sh` and `tools/extension/pack.ps1` are unchanged,
+  the extension changes are translations plus three scripts the ebuild already
+  copies, `rust-version` stays 1.98, `ATTRIBUTION.md` and the browser-logo
+  sources are unchanged. `accesskit`, `accesskit_consumer` and
+  `accesskit_android` now come from a git fork (`anefzaoui/accesskit`, one
+  Android change); the live ebuild vendors git sources at unpack by itself.
+  No new external program: the only new `Command::new` calls start the app
+  itself in tests, and `yt-dlp` is already an `optfeature`.
+- Building the ebuild from the local branch first died in `git-r3` ("shallow
+  roots are not allowed to be updated"): the store under `.distfiles/git3-src`
+  had the fork's history up to 0.6.0 only, and the checkout's `v0.6.1` is a
+  one-commit shallow root. Fetching upstream's tag with full history straight
+  into the store fixed it:
+  `git --git-dir=.distfiles/git3-src/firesand_misterdownloadmanager.git fetch https://github.com/anefzaoui/misterdownloadmanager.git '+refs/tags/v0.6.1:refs/tags/v0.6.1'`.
+- Ebuild built from the local branch (`.portage-tmp/audit-tools/mdm-build.sh
+  combined-v0.6.1`, i.e. the two `EGIT_OVERRIDE_*` variables and
+  `DISTDIR=$PWD/.distfiles`): the build tree's HEAD is the port commit, cargo
+  finished in 11m 54s, image 83 files with the same file list as the installed
+  0.6.0 build, `mdm-cli 0.6.1` and `misterdownloadmanager-mcp 0.6.1`, the
+  Chromium manifest and the Firefox `.xpi` both stamped 0.6.1, NEEDED of the
+  four programs unchanged, no missing library, only the pre-stripped QA notice.
+- Licences: `Cargo.lock` at 0.6.1 lists the same 1002 packages and versions as
+  at 0.6.0 (the three accesskit crates changed source only, still
+  `MIT OR Apache-2.0`), and the port adds `mdm-usenet` as before, so `LICENSE`
+  stays as it is.
+- From the image with `MDM_DATA_DIR` set:
+  `misterdownloadmanager-cli get https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.6.tar.xz --combine eno2,wlp0s20f3`
+  saved 140 MB in 2.6 s (95.0 MB Ethernet, 38.6 MB Wi-Fi), SHA256 as
+  published; `--adapter eno2` 3.6 s; `--combine eno2,nosuchif0` leaves the
+  missing adapter out and completes. On `Xvfb :97` the main window,
+  `/show networks` (Network, Address, Speed, Used, Limits; Wi-Fi and Ethernet
+  ticked, tailscale0 listed) and `/show usenet` draw without a panic;
+  captures are in `.portage-tmp/mdm-shots/0.6.1-*.png`.
+- NOT done: a Usenet download against a real news server, a download started
+  from the window, and a real `emerge` from the pushed fork.
+- Publishing is the maintainer's call and had NOT happened when this was
+  written: tag the fork's tip `d145d1ab` as `combined-pre-0.6.1`, then
+  `git push --force-with-lease=combined:d145d1ab firesand combined-v0.6.1:combined`
+  from the source checkout. This overlay commit (README and the 0.6.1
+  baseline) is only true once that push is done.

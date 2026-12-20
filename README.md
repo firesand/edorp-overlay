@@ -62,7 +62,7 @@ local machine configuration do not belong in the overlay.
   [firesand fork](https://github.com/firesand/misterdownloadmanager) of
   [upstream](https://github.com/anefzaoui/misterdownloadmanager). The fork's
   `combined` branch adds Plexo's Combine networks and Usenet (NZB) downloads
-  to upstream's 0.6.0 release. Live ebuild `9999` only (`git-r3` +
+  to upstream's 0.6.1 release. Live ebuild `9999` only (`git-r3` +
   `cargo_live_src_unpack`); building needs Rust >= 1.98, CMake and clang.
   See the Mister Download Manager section.
 - `games-util/dlss-updater`: DLSS, XeSS and FSR DLL updater for Linux games
@@ -446,7 +446,7 @@ Live-only: the ebuild builds the `combined` branch of
 [firesand/misterdownloadmanager](https://github.com/firesand/misterdownloadmanager)
 and fetches its crates during unpack. The fork's `main` mirrors upstream
 [Mister Download Manager](https://github.com/anefzaoui/misterdownloadmanager);
-`combined` is upstream's 0.6.0 release (tag `v0.6.0`, 2026-12-14) plus:
+`combined` is upstream's 0.6.1 release (tag `v0.6.1`, 2026-12-20) plus:
 
 - Combine networks (Downloads → Combine networks…): a file download goes
   through several networks at once, such as Ethernet and Wi-Fi, each with its

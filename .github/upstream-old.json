@@ -36,7 +36,7 @@
   "net-analyzer/bettercap::caplets": "20260707.141042",
   "net-im/zapfast": "0.22.1",
   "net-misc/fluxcast": "0.3.2",
-  "net-misc/misterdownloadmanager": "0.6.0",
+  "net-misc/misterdownloadmanager": "0.6.1",
   "net-misc/plexo": "1.0.0",
   "net-wireless/bully": "20260622.011703",
   "net-wireless/hcxdumptool": "8.1.0",
