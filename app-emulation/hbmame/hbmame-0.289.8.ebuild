@@ -10,7 +10,7 @@ inherit flag-o-matic multiprocessing pax-utils python-any-r1 toolchain-funcs
 DESCRIPTION="HomeBrew MAME command-line emulator"
 HOMEPAGE="https://hbmame.1emulation.com/ https://github.com/Robbbert/hbmame"
 
-_COMMIT="fa040eced0dea161bb4e5d55bdbcb85aaf8de632"
+_COMMIT="7360792a44f11391b38fa6b54166fb0211afccf7"
 SRC_URI="https://github.com/Robbbert/hbmame/archive/${_COMMIT}.tar.gz -> ${P}.tar.gz"
 S="${WORKDIR}/${PN}-${_COMMIT}"
 
@@ -20,9 +20,9 @@ KEYWORDS="~amd64"
 IUSE="debug lto qtdebug tools"
 
 PATCHES=(
-	"${FILESDIR}/${PN}-0.289.1-cps1-unknown-regs.patch"
-	"${FILESDIR}/${PN}-0.289.1-cps2-input-include.patch"
-	"${FILESDIR}/${PN}-0.289.2-cps2-config-odr.patch"
+	"${FILESDIR}/${PN}-0.289.8-cps1-unknown-regs.patch"
+	"${FILESDIR}/${PN}-0.289.8-cps2-input-include.patch"
+	"${FILESDIR}/${PN}-0.289.8-cps2-config-odr.patch"
 )
 
 BDEPEND="

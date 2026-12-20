@@ -1,6 +1,10 @@
---- a/src/hbmame/video/cps1.cpp
-+++ b/src/hbmame/video/cps1.cpp
-@@ -2057,9 +2057,9 @@ void cps_state::cps1_cps_b_w(offs_t offset, u16 data, u16 mem_mask)
+cps_state has no m_unknown1..3 members; the register addresses live in the
+game configuration. The block is only compiled with MAME_DEBUG (USE=debug),
+where the build otherwise stops on three undeclared identifiers.
+
+--- a/src/hbmame/drivers/cps1_v.cpp
++++ b/src/hbmame/drivers/cps1_v.cpp
+@@ -2056,9 +2056,9 @@
  			offset != m_mult_factor1 / 2 &&
  			offset != m_mult_factor2 / 2 &&
  			offset != m_layer_control / 2 &&
