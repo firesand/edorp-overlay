@@ -15,7 +15,7 @@ S="${WORKDIR}/${PN}-mame${PV//.}"
 LICENSE="GPL-2+ BSD LGPL-2.1 MIT CC0-1.0 ZLIB"
 SLOT="0"
 KEYWORDS="~amd64"
-IUSE="debug lto qtdebug tools"
+IUSE="debug lto pipewire pulseaudio qtdebug tools"
 
 BDEPEND="
 	${PYTHON_DEPS}
@@ -29,6 +29,8 @@ DEPEND="
 	virtual/opengl
 	x11-libs/libXi
 	x11-libs/libXinerama
+	pipewire? ( media-video/pipewire )
+	pulseaudio? ( media-libs/libpulse )
 	qtdebug? ( dev-qt/qtbase:6[gui,widgets] )
 "
 RDEPEND="${DEPEND}"
@@ -54,6 +56,10 @@ src_compile() {
 		PTR64=1
 		TOOLS="$(usex tools 1 0)"
 		USE_QTDEBUG="$(usex qtdebug 1 0)"
+		# On Linux MAME links PulseAudio unless told not to, and PipeWire
+		# whenever pkg-config finds it: set both from the USE flags.
+		NO_USE_PIPEWIRE="$(usex pipewire 0 1)"
+		NO_USE_PULSEAUDIO="$(usex pulseaudio 0 1)"
 		SYMBOLS="$(usex debug 1 0)"
 		NO_SYMBOLS="$(usex debug 0 1)"
 		STRIP_SYMBOLS=0
