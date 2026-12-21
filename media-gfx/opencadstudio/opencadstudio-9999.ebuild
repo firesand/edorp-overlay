@@ -90,10 +90,12 @@ src_unpack() {
 	"${CARGO}" fetch || die
 	"${CARGO}" vendor "${ECARGO_VENDOR}" || die
 	if use lisp; then
-		# The plugin's lockfile gets a vendor directory of its own. Since
-		# 2026.51 it pins iced-rs/winit where the application pins a fork
-		# of it, and one directory cannot hold the same version of a crate
-		# (dpi, winit) from two sources: "cargo vendor -s" refuses.
+		# The plugin's lockfile gets a vendor directory of its own. The two
+		# lockfiles are kept apart upstream: in 2026.51 the plugin pinned
+		# iced-rs/winit where the application pinned a fork of it, and one
+		# directory cannot hold the same version of a crate (dpi, winit)
+		# from two sources: "cargo vendor -s" refuses. They agree again in
+		# 2026.52, but nothing keeps them in step.
 		"${CARGO}" fetch --manifest-path "${OCS_LISP_DIR}/Cargo.toml" || die
 		"${CARGO}" vendor --manifest-path "${OCS_LISP_DIR}/Cargo.toml" \
 			"${OCS_LISP_VENDOR}" || die
@@ -165,7 +167,7 @@ src_install() {
 
 		# The layout tools/stage-bundled.sh stages. plugin.toml goes in as
 		# it is: the rustc_version/acadrust_source match is only required
-		# of plugin API 4 to 13, and the plugin declares API 66 as of 2026.51.
+		# of plugin API 4 to 13, and the plugin declares API 81 as of 2026.52.
 		exeinto "${plugindir}"
 		newexe "${lisp_out}/libopencad_lisp.so" opencad.lisp_and_ide.so
 		doexe "${lisp_out}/opencad_lisp_ide"
