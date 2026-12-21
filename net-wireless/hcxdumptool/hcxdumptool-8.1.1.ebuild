@@ -16,7 +16,7 @@ KEYWORDS="~amd64"
 RDEPEND="net-libs/libpcap"
 DEPEND="
 	${RDEPEND}
-	>=sys-kernel/linux-headers-5.15
+	>=sys-kernel/linux-headers-6.1
 "
 
 DOCS=(

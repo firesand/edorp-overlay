@@ -26,9 +26,9 @@ src_install() {
 }
 
 pkg_postinst() {
-	elog "hcxpcapngtool 8.1.0 emits WPA*03/WPA*04 lines for 802.11r WPA-FT-PSK"
-	elog "captures, now including key version 2, and allows EAPOL frames up to"
-	elog "512 bytes; cracking those lines requires >=app-crypt/hashcat-8.1.0."
+	elog "Since 8.1.0 hcxpcapngtool emits WPA*03/WPA*04 lines for 802.11r"
+	elog "WPA-FT-PSK captures, including key version 2, and allows EAPOL frames up"
+	elog "to 512 bytes; cracking those lines requires >=app-crypt/hashcat-8.1.0."
 	elog "Standard WPA*01/WPA*02 captures remain compatible with hashcat-7.1.2."
 	elog
 	elog "8.1.0 moved the profile directory from ~/.hcxtools to"
