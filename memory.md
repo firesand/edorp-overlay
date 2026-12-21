@@ -2391,3 +2391,105 @@ local `PORTAGE_TMPDIR`.
   `6570fcdf` from GitHub (`version = "0.6.1"`, 982 crates vendored). The
   checkout's own local `combined` still sits at `a8c1f6e8` under the
   uncommitted work.
+
+## Upstream audit (2026-12-22)
+
+- Branch `claude/upstream-updates-2026-12-22` off `main` `57bd702`. The watcher
+  (nvchecker 2.20, run locally) reported 9 deltas, all bumped here. The manual
+  entries had not moved: Unigine's page still says 1.1,
+  `sys-kernel/kernelsmith` HEAD is still 2026-10-27 with no tag,
+  `app-emulation/linuxmameui`'s upstream repository still answers 404,
+  asusctl's newest release is still 6.5.0 (its `v1.0.0`/`v1.0.1` tags are from
+  2020) and supergfxctl's is 5.2.7; PR #31 still conflicts with `main`.
+  - `net-wireless/hcxdumptool` & `net-wireless/hcxtools`: `8.1.0` -> `8.1.1`
+    (both tarballs matched the release digests). Security-relevant: the release
+    only adds length checks against global buffer overflows in the 802.11
+    frame parsers (`process80211*` in hcxdumptool, hcxnmealog and
+    hcxpcapngtool). hcxdumptool's README raises the oldest supported kernel
+    from 5.15 to 6.1 with no matching code change; `DEPEND` follows it
+    (`>=sys-kernel/linux-headers-6.1`). The hcxtools elog said "hcxpcapngtool
+    8.1.0 emits ..." and now says "Since 8.1.0 ...". Same 14 and 12 image
+    files and the same NEEDED as 8.1.0, no QA notice. Round trip of hashcat's
+    example `WPA*01` line through `hcxhash2cap` and `hcxpcapngtool` gives the
+    same output in 8.1.0 and 8.1.1. `hcxhashtool --show-vendor` wants a full
+    12-digit MAC in both versions (a 6-digit prefix answers "wrong MAC
+    format"). Neither package is installed on this machine.
+  - `games-util/dlss-updater`: `5.2.1` -> `5.3.0` (`FLATPAK_COMMIT`
+    `6efd24ec...`, Flatpak and Flet client tarball matched their GitHub
+    digests). `flet.version` in the
+    PYZ still says Flet `1.1.4` (Flutter 3.47.9), so `FLET_PV` stays and the
+    client tarball is the same file under a new name; `flet_desktop` still
+    reads `FLET_VIEW_PATH`; `dlss_updater.version` says 5.3.0. Same 206
+    Flatpak files, same 323 PyInstaller archive entries; the PYZ lost
+    aiosqlite and aiofiles (2176 -> 2163 modules). The V5.3.0 TAG still says
+    5.2.1 and its `release_notes.txt` stops at 5.2.1, so the installed notes
+    miss this release (the metainfo file has them). Same 61 image files as the
+    installed 5.2.1; desktop entry and metainfo validate. Smoke launch OK with
+    a scratch HOME and `FLET_VIEW_PATH` set to the image's `flet` directory:
+    the bundled client starts and `~/.flet/bin` stays empty (no download).
+  - `app-misc/chatgpt-desktop`: `26.1215.41732` -> `26.1215.61830` (both debs
+    matched the APT index; same 3050/3051 files, control and scripts; 23 files
+    differ: the asars, `codex`, `codex-code-mode-host` and the bundled plugins;
+    browser engine stays `159.0.8154.113`; same 33/34 ELF objects, NEEDED,
+    GLIBC_2.28 floor; smoke launch OK).
+  - `app-misc/claude-desktop`: `19.39161.4` -> `19.39161.7` (both debs matched
+    the APT index; only `app.asar`, `ion-dist.asar` and the `smol-bin` image
+    differ; bundled Claude Code CLI `2.1.353` -> `2.1.354`; same 105 files, 14
+    ELF objects, NEEDED, GLIBC_2.34 floor; staged, not launched).
+  - `app-misc/grok-bot`: `1.13.1` -> `1.14.0`
+    (`GROK_BOT_BUILD="ca06e62d39cec89bf1a79e14035cdf8ff12a959e"`; both debs
+    matched the APT index). 127 files; `@anysphere/auth-linux` moved its
+    loader from `src/targets/*.cjs` to `dist/targets/*.js`; the Electron
+    binary and `cursorsandbox` are byte-identical to 1.13.1; same 14 ELF
+    objects, NEEDED, GLIBC_2.34 floor. The helper's preflight exits 0 from the
+    image; smoke launch OK.
+  - `app-misc/unsloth-desktop`: `0.1.939_beta` -> `0.1.940_beta` (GitHub
+    digest matched; same 14 files, only the program and `install.sh` differ:
+    uv 0.14 and newer reject AMD's ROCm wheels, so the installer keeps its own
+    pinned uv; floor 2.34; not launched).
+  - `media-gfx/photon-studio`: `0.1.93` -> `0.1.94` (`FLATPAK_COMMIT`
+    `26d7f894...`; MD5 equals the server's ETag; same 410 Flatpak files / 175
+    image files, 4 changed: `app.asar`, the CLI, its `version.json` and the
+    Flatpak manifest; Electron 44.5.1, the 46 `dist/models` files and both
+    licence file sets unchanged; smoke launch OK).
+  - `media-gfx/opencadstudio`: `2026.51` -> `2026.52` (tag `v2026.52` ->
+    commit `a9f1cba7`), `USE=lisp`. Builds with the ebuild as it was. What
+    changed around it: `plugin.toml` declares API 81 (was 66) and a new
+    `LSPRESUME` prefix; `stage-bundled.sh` is unchanged; the two lockfiles pin
+    the SAME winit/dpi again (the 2026.51 split is gone), but the separate
+    vendor directory stays because nothing keeps them in step; six new
+    vendored crates (`cad-mesh`, `cad-nurbs`, `solidcore-blend`, `-failure`,
+    `-offset`, `-sweep`), all Apache-2.0; highest `rust-version` still
+    serial_test's 1.93.1; `opencaddocument` (`d3f38625`) and `acadrust`
+    (`c5af96ad`) are the same commit in both lockfiles. The plugin LIBRARY now
+    links `libwayland-client.so.0`: `rfd` became an unconditional dependency
+    so that `getfiled` can open the system file dialog (`dev-libs/wayland` is
+    already in RDEPEND). No new `lib*.so` literal in the project sources.
+    The build still ends with "QA Notice: Pre-stripped files found" for the
+    plugin's two objects, as 2026.51's did. That is THIS MACHINE, not the
+    package: `/etc/portage/make.conf` sets
+    `RUSTFLAGS="-C target-cpu=x86-64-v3 -C strip=symbols -C opt-level=2"`, and
+    on the rustc line it comes after the `-C strip=none` that cargo.eclass
+    adds, so every Rust binary built here is stripped by rustc. The plugin's
+    workspace has no `strip` setting at all (only the application's
+    `[profile.release] strip = true`, which the eclass's `strip=none` would
+    override on a stock machine). An entry for the plugin in `QA_PRESTRIPPED`
+    was written and then taken out again for that reason; the existing entries
+    for the main binary are left as they were. The licence files `LICENSE` and
+    `THIRD_PARTY.md` are identical to 2026.51's, and the 52 new files under
+    `assets/` are the project's own icons. Verified: same 14 image files as
+    the installed 2026.51;
+    `--serve` prints `Loaded plugin: OpenCAD LISP & IDE (opencad.lisp_and_ide
+    0.6.0)`, the `entmake` request answers `"added":1` and lists one Line,
+    and the `/nonexistent` control answers `Unknown command`; GUI start OK;
+    desktop entry and AppStream validate; hunspell patch applies. Build about
+    25 minutes beside the other work. `USE=-lisp` was not rebuilt.
+- New helper kept in `.portage-tmp/audit-tools/`: `pyz.py`
+  (`info|ls|car|consts|grep`, run with the Python minor the binary bundles:
+  `python3.14 -I pyz.py consts <binary> flet.version`) and `debpair.sh
+  <workdir> <old.deb> <new.deb>` (extract both, file/control/ELF diff).
+- Gates: `.github/tests` 8/8; the local lint gate exits 0 with the same 18
+  finding blocks as untouched `main`; `nvcmp --newer` is empty after the
+  baselines moved.
+- Not tested: a real `emerge` of any of the nine, arm64 builds, Claude
+  Desktop and Unsloth launches.

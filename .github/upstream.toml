@@ -198,7 +198,7 @@ github = "Recol/DLSS-Updater"
 use_latest_release = true
 prefix = "V"
 policy = "review"
-note = "Recheck the Flatpak OSTree commit, Flet client archive, bundled notices and native GUI. Tagged sources lag the release binary (V5.0.3 says 5.0.2; V5.1.0 says 5.0.3 and pins Flet 1.0.0 although the binary bundles 1.0.2), so read the Flet version from flet.version inside the binary's PYZ archive, not from pyproject.toml. Also confirm the PYZ's flet_desktop still reads FLET_VIEW_PATH, which the launcher uses to stop a first-run client download (true for Flet 1.1.4 in 5.2.1)."
+note = "Recheck the Flatpak OSTree commit, Flet client archive, bundled notices and native GUI. Tagged sources lag the release binary (V5.0.3 says 5.0.2; V5.1.0 says 5.0.3 and pins Flet 1.0.0 although the binary bundles 1.0.2; V5.3.0 says 5.2.1 and its release_notes.txt stops there, so the installed notes miss the newest release and only the metainfo file carries them), so read the Flet version from flet.version inside the binary's PYZ archive, not from pyproject.toml. Also confirm the PYZ's flet_desktop still reads FLET_VIEW_PATH, which the launcher uses to stop a first-run client download (true for Flet 1.1.4 in 5.3.0). Compare the binary's bundled library list and Python module set with the previous release (5.3.0 kept all 323 archive entries and dropped aiosqlite and aiofiles)."
 
 ["games-util/goverlay"]
 source = "github"
@@ -232,7 +232,7 @@ github = "HakanSeven12/OpenCADStudio"
 use_latest_release = true
 prefix = "v"
 policy = "review"
-note = "Upstream moved from semver to CalVer at v2026.36; the versioned ebuild pins EGIT_COMMIT to the tag, so smoke-test cargo vendoring after bumps. USE=lisp (default on) also builds the in-tree OpenCAD LISP & IDE plugin (plugins/opencad-lisp-and-ide, a separate Cargo workspace whose lockfile is vendored into a directory of its own: since 2026.51 it pins iced-rs/winit where the application pins a fork, and one vendor directory cannot hold both) into /usr/lib64/opencadstudio/plugins beside the real binary. After a bump: compare src_compile/src_install with the plugin's tools/stage-bundled.sh, check that its plugin.toml still declares api_version 14 or newer (older plugin APIs need rustc_version and acadrust_source filled in), recheck the licences and rust-version of both lockfiles, and confirm that the staged OpenCADStudio --serve prints 'Loaded plugin: OpenCAD LISP & IDE' and runs a LISP form (an entmake request adds an entity; with OCS_BUNDLED_PLUGINS_DIR=/nonexistent the same request answers 'Unknown command')."
+note = "Upstream moved from semver to CalVer at v2026.36; the versioned ebuild pins EGIT_COMMIT to the tag, so smoke-test cargo vendoring after bumps. USE=lisp (default on) also builds the in-tree OpenCAD LISP & IDE plugin (plugins/opencad-lisp-and-ide, a separate Cargo workspace whose lockfile is vendored into a directory of its own: in 2026.51 it pinned iced-rs/winit where the application pinned a fork, and one vendor directory cannot hold both; the two lockfiles agree again in 2026.52, but nothing keeps them in step) into /usr/lib64/opencadstudio/plugins beside the real binary. After a bump: compare src_compile/src_install with the plugin's tools/stage-bundled.sh, check that its plugin.toml still declares api_version 14 or newer (older plugin APIs need rustc_version and acadrust_source filled in), recheck the licences and rust-version of both lockfiles, and confirm that the staged OpenCADStudio --serve prints 'Loaded plugin: OpenCAD LISP & IDE' and runs a LISP form (an entmake request adds an entity; with OCS_BUNDLED_PLUGINS_DIR=/nonexistent the same request answers 'Unknown command'). Compare NEEDED of the three installed objects with the previous version: in 2026.52 the plugin library began to link libwayland-client, because it now opens the system file dialog itself (rfd), which dev-libs/wayland in RDEPEND already covers."
 
 # The fork publishes only prereleases (vX.Y.Z-ai-beta.N and point fixes
 # such as vX.Y.Z-ai-beta.N.M.P), so /releases/latest returns 404; follow
@@ -326,7 +326,7 @@ github = "ZerBea/hcxdumptool"
 use_latest_release = true
 policy = "review"
 group = "hcx-suite"
-note = "Bump together with hcxtools when their release versions are paired."
+note = "Bump together with hcxtools when their release versions are paired. Read the Requirements list in README.md for the oldest supported kernel and keep the linux-headers floor in DEPEND at that version (8.1.1 raised it from 5.15 to 6.1 without a matching code change)."
 
 ["net-wireless/hcxtools"]
 source = "github"
