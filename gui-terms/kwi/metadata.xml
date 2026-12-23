@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>edohikmahtiar@me.com</email>
+		<name>Edo Hikmahtiar</name>
+	</maintainer>
+	<longdescription lang="en">
+		Kwi is a terminal emulator from the KDE project, built on libghostty-vt
+		and KDE Frameworks. It offers tabs, split panes, presets, Konsole colour
+		scheme support and command-line control, and also provides a KPart and a
+		QML module for embedding the terminal in other KDE and Qt applications.
+	</longdescription>
+	<upstream>
+		<bugs-to>https://bugs.kde.org/enter_bug.cgi?product=kwi</bugs-to>
+		<remote-id type="kde-invent">utilities/kwi</remote-id>
+	</upstream>
+	<use>
+		<flag name="app">Build the standalone Kwi terminal application</flag>
+		<flag name="kpart">Build the KPart that embeds the terminal in other KDE applications</flag>
+	</use>
+</pkgmetadata>
