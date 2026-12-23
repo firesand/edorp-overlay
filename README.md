@@ -88,6 +88,11 @@ local machine configuration do not belong in the overlay.
 - `gui-apps/elephant`: Elephant 2.22.1 backend for Walker, built with its Go
   provider plugins in one package to preserve Go plugin ABI compatibility.
   Builds with Go >= 1.26 (see the Walker section).
+- `gui-terms/kwi`: Kwi 0.3.0, the KDE project's new terminal built on
+  libghostty-vt, with tabs, split panes, presets and Konsole colour schemes
+  ([source](https://invent.kde.org/utilities/kwi)). Built from the signed KDE
+  release tarball. Needs `~amd64` keywording
+  (`metadata/package.accept_keywords/edorp-kwi`). See the Kwi section.
 - `app-text/markitdown`: Microsoft MarkItDown command-line tool and Python
   library for converting supported documents to Markdown. The base package
   includes HTML, plain text, CSV, JSON, XML/RSS, EPUB, Jupyter notebook, and
@@ -258,9 +263,11 @@ local machine configuration do not belong in the overlay.
 
 A few EDORP packages use the same category and name as ebuilds in other
 repositories: `app-misc/claude-desktop`, `app-misc/chatgpt-desktop` and
-`dev-util/grok-build-bin` (gentoo-zh), and `gui-apps/walker` and
+`dev-util/grok-build-bin` (gentoo-zh), `gui-apps/walker` and
 `games-util/goverlay` (GURU, where GURU carries older releases lacking the Rust
-rewrite or the integrated PasCube benchmark and `bgmod` wrapper). That is
+rewrite or the integrated PasCube benchmark and `bgmod` wrapper), and
+`gui-terms/kwi` (the KDE team's `gentoo/kde` overlay, at 0.2.0 when EDORP added
+0.3.0). That is
 deliberate and needs no per-version pinning, because Portage compares versions
 across all repositories before it looks at priority:
 
@@ -647,6 +654,27 @@ Launch `concat` or the Concat menu entry; `wolfcut-desktop` is a compatibility
 alias. Back up existing projects before opening them in this rewritten
 application. Speech and cutout features download models on demand, outside
 Portage's control.
+
+### Kwi
+
+The ebuild follows the KDE team's own one from the `gentoo/kde` overlay, so
+moving to theirs later needs no change on your side. `libghostty-vt` is built
+with Zig; the keyword file accepts the prebuilt `dev-lang/zig-bin` for that,
+because building Zig itself takes far longer.
+
+```bash
+sudo cp metadata/package.accept_keywords/edorp-kwi \
+  /etc/portage/package.accept_keywords/edorp-kwi
+sudo emerge -av gui-terms/kwi
+```
+
+Both USE flags are on by default. `app` builds the `kwi` terminal and `kpart`
+the component other KDE applications can embed. The terminal panels in Dolphin
+and Kate ask for Konsole's component by name, so they keep using Konsole.
+
+Kwi and Konsole both declare Ctrl+Alt+T as their launch shortcut. With both
+installed, choose which one gets it under System Settings > Keyboard >
+Shortcuts.
 
 ### Walker
 

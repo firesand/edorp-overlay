@@ -2493,3 +2493,51 @@ local `PORTAGE_TMPDIR`.
   baselines moved.
 - Not tested: a real `emerge` of any of the nine, arm64 builds, Claude
   Desktop and Unsloth launches.
+
+## New package: gui-terms/kwi (2026-12-23)
+
+- Added `gui-terms/kwi` `0.3.0` (new `gui-terms` category) for
+  https://github.com/KDE/kwi, a mirror of https://invent.kde.org/utilities/kwi.
+  ::gentoo, GURU and the other enabled overlays do not have it. The KDE team's
+  `gentoo/kde` overlay (not enabled here) has `gui-terms/kwi` 0.2.0 and 9999;
+  this ebuild is a port of that one under the same name. Drop EDORP's copy once
+  `gentoo/kde` or ::gentoo is current.
+- STATUS (2026-12-24): built, tested, merged on this machine with `app kpart`
+  and launched from /usr/bin. `app kpart`, `app -kpart` and `-app kpart` all
+  build with the host's LTO flags and no QA notice (libghostty-vt 1.1.0,
+  kirigami-app-components 1.1.1, Qt 6.12.1, KF 6.33). Tests 27/27 in 31 s.
+- `files/kwi-0.3.0-configgui-as-needed.patch`: `libkwi-terminal` links
+  `libKF6ConfigGui` only for the QColor hooks its constructor registers, so
+  `--as-needed` dropped it and `terminalcolorstest` failed 2 of 4. The `kwi`
+  binary links ConfigGui itself and was never affected. Not fixed on upstream
+  master; recheck on every bump.
+- `src_configure` gives the tests a D-Bus session bus without service
+  directories. On the normal one they start the host's `xdg-desktop-portal`,
+  which outlives them and holds ctest's output pipe open: five tests then time
+  out although every assertion passed.
+- Launch check without touching the desktop: `kwin_wayland --virtual` with a
+  scratch HOME and XDG_RUNTIME_DIR, `spectacle -b -n -f` inside it. Window,
+  tabs, splits, resizing, truecolor and emoji work.
+- In that isolated session (empty HOME, Liberation Mono) Han characters showed
+  as boxes in Kwi AND in Konsole, and drew with `WenQuanYi Zen Hei Mono`. Cause
+  not diagnosed; nothing points at the package. Kwi 0.3.0 does not join Arabic
+  letters, Konsole does.
+- The tests ran through `ebuild` as a normal user, not under a root `emerge`
+  with `network-sandbox`. `kpartplugintest` covers loading the KPart.
+- Source: `mirror://kde/stable/kwi/0.3.0/kwi-0.3.0.tar.xz`, signature good
+  (Eike Hein, `B3DDDB9F432544A89CF89C573E7B50C5FC57EE47`, key taken from KDE's
+  sysadmin/release-keyring), contents identical to tag `v0.3.0`.
+- Differences from `gentoo/kde`'s 0.2.0: libghostty-vt >= 1.1.0; `kservice`
+  added (`src/ui/LinkActions.cpp` includes KService); MIT added to LICENSE (the
+  two new Forge colour schemes); `test?` needs Python and `dbus-run-session`,
+  which the autotests look up at configure time. `KDE_VERIFY_SIG` was dropped:
+  ::gentoo's `kde.org.eclass` does not implement it, only the KDE overlay's does.
+- `kconfigwidgets` is linked only by `kwipart.so`, and the app-only build never
+  looks for it, so it sits under `kpart?`.
+- `org.kde.union.impl` is imported only by the `+org.kde.union` style variants,
+  so `kde-plasma/union` is not a dependency.
+- Dolphin 26.12 and Kate's terminal plugin hardcode `kf6/parts/konsolepart`, so
+  kwi's KPart does not replace Konsole there. Both desktop files declare
+  `X-KDE-Shortcuts=Ctrl+Alt+T`.
+- Gates: `.github/tests` 8/8; the CI pkgcheck gate exits 0 with no finding for
+  this package; nvchecker reads 0.3.0 from download.kde.org.
