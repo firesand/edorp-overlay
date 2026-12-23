@@ -28,6 +28,7 @@
   "games-util/goverlay": "2.1.1",
   "gui-apps/elephant": "2.22.1",
   "gui-apps/walker": "2.17.2",
+  "gui-terms/kwi": "0.3.0",
   "media-gfx/opencadstudio": "2026.52",
   "media-gfx/photocraft-ai": "0.24.2_beta4+0.0.2",
   "media-gfx/photon-studio": "0.1.94",

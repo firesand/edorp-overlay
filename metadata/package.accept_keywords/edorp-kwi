@@ -1,0 +1,3 @@
+gui-terms/kwi ~amd64
+dev-libs/libghostty-vt ~amd64
+dev-lang/zig-bin ~amd64

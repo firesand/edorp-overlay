@@ -226,6 +226,15 @@ policy = "review"
 group = "walker-stack"
 note = "Update with Elephant; regenerate Cargo sources and recheck downstream patches."
 
+# KDE publishes releases on download.kde.org; the GitHub mirror has tags but no
+# releases. gentoo/kde carries the same package name.
+["gui-terms/kwi"]
+source = "regex"
+url = "https://download.kde.org/stable/kwi/"
+regex = 'href="([0-9]+\.[0-9]+\.[0-9]+)/"'
+policy = "review"
+note = "Verify the .tar.xz.sig (Eike Hein, B3DDDB9F432544A89CF89C573E7B50C5FC57EE47, in KDE's sysadmin/release-keyring). Diff every CMakeLists.txt against the previous tag for new find_package and ecm_find_qmlmodule calls and a raised Ghostty minimum, run the tests and recheck the KConfigGui --as-needed patch, and compare with gentoo/kde gui-terms/kwi; drop this copy once gentoo/kde or ::gentoo is current."
+
 ["media-gfx/opencadstudio"]
 source = "github"
 github = "HakanSeven12/OpenCADStudio"
