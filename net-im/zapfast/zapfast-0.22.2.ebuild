@@ -19,7 +19,7 @@ CRATES="
 	aead@0.6.1
 	aes-gcm@0.11.1
 	aes@0.8.4
-	aes@0.9.3
+	aes@0.9.4
 	ahash@0.8.12
 	aho-corasick@1.1.5
 	alsa-sys@0.4.0
@@ -32,8 +32,8 @@ CRATES="
 	anstyle-query@1.1.5
 	anstyle-wincon@3.0.11
 	anstyle@1.0.14
-	anyhow@1.0.104
-	apple-native-keyring-store@1.0.2
+	anyhow@1.0.105
+	apple-native-keyring-store@1.0.3
 	arboard@3.7.0
 	arrayref@0.3.9
 	arrayvec@0.7.8
@@ -106,9 +106,9 @@ CRATES="
 	cipher@0.4.4
 	cipher@0.5.2
 	clang-sys@1.9.1
-	clap@4.6.7
-	clap_builder@4.6.7
-	clap_derive@4.6.7
+	clap@4.6.10
+	clap_builder@4.6.10
+	clap_derive@4.6.9
 	clap_lex@1.1.0
 	clipboard-win@5.4.3
 	cmake@0.1.58
@@ -198,7 +198,7 @@ CRATES="
 	enumflags2_derive@0.7.12
 	enumn@0.1.14
 	env_filter@2.0.0
-	env_logger@0.11.11
+	env_logger@0.11.13
 	equivalent@1.0.2
 	errno@0.3.14
 	error-code@3.4.0
@@ -244,7 +244,7 @@ CRATES="
 	gethostname@1.1.0
 	getrandom@0.2.17
 	getrandom@0.3.4
-	getrandom@0.4.3
+	getrandom@0.4.4
 	ghash@0.6.0
 	gif@0.14.2
 	gl_generator@0.14.0
@@ -325,7 +325,7 @@ CRATES="
 	jobserver@0.1.35
 	js-sys@0.3.104
 	keyboard-types@0.8.3
-	keyring-core@1.0.1
+	keyring-core@1.1.0
 	khronos_api@3.1.0
 	kqueue-sys@1.1.2
 	kqueue@1.2.1
@@ -443,8 +443,8 @@ CRATES="
 	once_cell_polyfill@1.70.2
 	oncemutex@0.1.1
 	open@5.4.5
-	openh264-sys2@0.9.9
-	openh264@0.9.9
+	openh264-sys2@0.9.10
+	openh264@0.9.10
 	openssl-probe@0.2.2
 	openssl-src@300.6.1+3.6.3
 	openssl-sys@0.9.117
@@ -512,10 +512,10 @@ CRATES="
 	quick-xml@0.41.0
 	quote@1.0.47
 	r-efi@5.3.0
-	r-efi@6.0.0
+	r-efi@7.2.0
 	r2d2@0.8.10
 	rancor@0.1.3
-	rand@0.10.3
+	rand@0.10.5
 	rand@0.8.8
 	rand_core@0.10.1
 	rand_core@0.6.4
@@ -545,7 +545,6 @@ CRATES="
 	ring@0.17.14
 	rkyv@0.8.18
 	rkyv_derive@0.8.18
-	ron@0.12.3
 	roxmltree@0.20.0
 	roxmltree@0.21.2
 	rsqlite-vfs@0.2.0
@@ -585,16 +584,16 @@ CRATES="
 	semver@1.0.28
 	send_wrapper@0.6.0
 	serde-big-array@0.5.1
-	serde@1.0.229
-	serde_core@1.0.229
-	serde_derive@1.0.229
+	serde@1.0.230
+	serde_core@1.0.230
+	serde_derive@1.0.230
 	serde_json@1.0.157
 	serde_repr@0.1.21
 	serde_spanned@1.1.1
 	sha1@0.10.7
 	sha1@0.11.0
 	sha1_smol@1.0.1
-	sha2@0.11.1
+	sha2@0.11.3
 	shlex@1.3.0
 	shlex@2.0.1
 	signal-hook-registry@1.4.8
@@ -647,7 +646,7 @@ CRATES="
 	symphonia-utils-xiph@0.5.5
 	symphonia@0.5.5
 	syn@2.0.119
-	syn@3.0.4
+	syn@3.0.10
 	sync_wrapper@1.0.2
 	synstructure@0.13.2
 	sys-locale@0.3.2
@@ -671,7 +670,7 @@ CRATES="
 	tokio-macros@2.7.2
 	tokio-rustls@0.26.4
 	tokio-util@0.7.19
-	tokio-websockets@0.13.3
+	tokio-websockets@0.13.4
 	tokio@1.53.3
 	toml@1.1.4+spec-1.1.0
 	toml_datetime@1.1.1+spec-1.1.0
@@ -692,7 +691,6 @@ CRATES="
 	ttf-parser@0.25.1
 	type-map@0.5.1
 	typed-path@0.12.3
-	typeid@1.0.3
 	typenum@1.20.1
 	uds_windows@1.2.1
 	unicase@2.9.0
@@ -797,7 +795,7 @@ CRATES="
 	winnow@1.0.4
 	winresource@0.1.34
 	wit-bindgen@0.57.1
-	wl-clipboard-rs@0.9.3
+	wl-clipboard-rs@0.9.5
 	writeable@0.6.4
 	x11-dl@2.21.0
 	x11rb-protocol@0.13.2
@@ -825,7 +823,7 @@ CRATES="
 	zerocopy@0.8.56
 	zerofrom-derive@0.1.7
 	zerofrom@0.1.8
-	zeroize@1.9.1
+	zeroize@1.9.2
 	zerotrie@0.2.5
 	zerovec-derive@0.11.6
 	zerovec@0.11.8
@@ -843,38 +841,38 @@ CRATES="
 declare -A GIT_CRATES=(
 	[cpal]='https://github.com/crmne/cpal;fcd8b6ebee9d822426fa8d6839cdd89af6e0d491;cpal-%commit%'
 	[dpi]='https://github.com/crmne/winit;87de1de06e4561e7a77a1f05ab337fbaac4adbb9;winit-%commit%/dpi'
-	[ecolor]='https://github.com/crmne/egui;b6bb69b899a7dac61bda919a47aa95aa10def5c0;egui-%commit%/crates/ecolor'
-	[eframe]='https://github.com/crmne/egui;b6bb69b899a7dac61bda919a47aa95aa10def5c0;egui-%commit%/crates/eframe'
-	[egui]='https://github.com/crmne/egui;b6bb69b899a7dac61bda919a47aa95aa10def5c0;egui-%commit%/crates/egui'
-	[egui-wgpu]='https://github.com/crmne/egui;b6bb69b899a7dac61bda919a47aa95aa10def5c0;egui-%commit%/crates/egui-wgpu'
-	[egui-winit]='https://github.com/crmne/egui;b6bb69b899a7dac61bda919a47aa95aa10def5c0;egui-%commit%/crates/egui-winit'
-	[egui_extras]='https://github.com/crmne/egui;b6bb69b899a7dac61bda919a47aa95aa10def5c0;egui-%commit%/crates/egui_extras'
-	[egui_glow]='https://github.com/crmne/egui;b6bb69b899a7dac61bda919a47aa95aa10def5c0;egui-%commit%/crates/egui_glow'
-	[emath]='https://github.com/crmne/egui;b6bb69b899a7dac61bda919a47aa95aa10def5c0;egui-%commit%/crates/emath'
-	[epaint]='https://github.com/crmne/egui;b6bb69b899a7dac61bda919a47aa95aa10def5c0;egui-%commit%/crates/epaint'
-	[epaint_default_fonts]='https://github.com/crmne/egui;b6bb69b899a7dac61bda919a47aa95aa10def5c0;egui-%commit%/crates/epaint_default_fonts'
-	[fastframe-audio]='https://github.com/crmne/fastframe;f90acaa23b41f928b700d18d07e6cc9b6ea40ecd;fastframe-%commit%/crates/fastframe-audio'
-	[fastframe-autostart]='https://github.com/crmne/fastframe;f90acaa23b41f928b700d18d07e6cc9b6ea40ecd;fastframe-%commit%/crates/fastframe-autostart'
-	[fastframe-desktop]='https://github.com/crmne/fastframe;f90acaa23b41f928b700d18d07e6cc9b6ea40ecd;fastframe-%commit%/crates/fastframe-desktop'
-	[fastframe-dirs]='https://github.com/crmne/fastframe;f90acaa23b41f928b700d18d07e6cc9b6ea40ecd;fastframe-%commit%/crates/fastframe-dirs'
-	[fastframe-dock]='https://github.com/crmne/fastframe;f90acaa23b41f928b700d18d07e6cc9b6ea40ecd;fastframe-%commit%/crates/fastframe-dock'
-	[fastframe-emoji]='https://github.com/crmne/fastframe;f90acaa23b41f928b700d18d07e6cc9b6ea40ecd;fastframe-%commit%/crates/fastframe-emoji'
-	[fastframe-file]='https://github.com/crmne/fastframe;f90acaa23b41f928b700d18d07e6cc9b6ea40ecd;fastframe-%commit%/crates/fastframe-file'
-	[fastframe-fonts]='https://github.com/crmne/fastframe;f90acaa23b41f928b700d18d07e6cc9b6ea40ecd;fastframe-%commit%/crates/fastframe-fonts'
-	[fastframe-i18n]='https://github.com/crmne/fastframe;f90acaa23b41f928b700d18d07e6cc9b6ea40ecd;fastframe-%commit%/crates/fastframe-i18n'
-	[fastframe-icons]='https://github.com/crmne/fastframe;f90acaa23b41f928b700d18d07e6cc9b6ea40ecd;fastframe-%commit%/crates/fastframe-icons'
-	[fastframe-instance]='https://github.com/crmne/fastframe;f90acaa23b41f928b700d18d07e6cc9b6ea40ecd;fastframe-%commit%/crates/fastframe-instance'
-	[fastframe-log]='https://github.com/crmne/fastframe;f90acaa23b41f928b700d18d07e6cc9b6ea40ecd;fastframe-%commit%/crates/fastframe-log'
-	[fastframe-notifications]='https://github.com/crmne/fastframe;f90acaa23b41f928b700d18d07e6cc9b6ea40ecd;fastframe-%commit%/crates/fastframe-notifications'
-	[fastframe-power]='https://github.com/crmne/fastframe;f90acaa23b41f928b700d18d07e6cc9b6ea40ecd;fastframe-%commit%/crates/fastframe-power'
-	[fastframe-scroll]='https://github.com/crmne/fastframe;f90acaa23b41f928b700d18d07e6cc9b6ea40ecd;fastframe-%commit%/crates/fastframe-scroll'
-	[fastframe-shell]='https://github.com/crmne/fastframe;f90acaa23b41f928b700d18d07e6cc9b6ea40ecd;fastframe-%commit%/crates/fastframe-shell'
-	[fastframe-text]='https://github.com/crmne/fastframe;f90acaa23b41f928b700d18d07e6cc9b6ea40ecd;fastframe-%commit%/crates/fastframe-text'
-	[fastframe-theme]='https://github.com/crmne/fastframe;f90acaa23b41f928b700d18d07e6cc9b6ea40ecd;fastframe-%commit%/crates/fastframe-theme'
-	[fastframe-titlebar]='https://github.com/crmne/fastframe;f90acaa23b41f928b700d18d07e6cc9b6ea40ecd;fastframe-%commit%/crates/fastframe-titlebar'
-	[fastframe-tray]='https://github.com/crmne/fastframe;f90acaa23b41f928b700d18d07e6cc9b6ea40ecd;fastframe-%commit%/crates/fastframe-tray'
-	[fastframe-ui]='https://github.com/crmne/fastframe;f90acaa23b41f928b700d18d07e6cc9b6ea40ecd;fastframe-%commit%/crates/fastframe-ui'
-	[fastframe-update]='https://github.com/crmne/fastframe;f90acaa23b41f928b700d18d07e6cc9b6ea40ecd;fastframe-%commit%/crates/fastframe-update'
+	[ecolor]='https://github.com/crmne/egui;2df0f7e8e0ceaf0437986a3a7f4f2a8fc8dcefd2;egui-%commit%/crates/ecolor'
+	[eframe]='https://github.com/crmne/egui;2df0f7e8e0ceaf0437986a3a7f4f2a8fc8dcefd2;egui-%commit%/crates/eframe'
+	[egui]='https://github.com/crmne/egui;2df0f7e8e0ceaf0437986a3a7f4f2a8fc8dcefd2;egui-%commit%/crates/egui'
+	[egui-wgpu]='https://github.com/crmne/egui;2df0f7e8e0ceaf0437986a3a7f4f2a8fc8dcefd2;egui-%commit%/crates/egui-wgpu'
+	[egui-winit]='https://github.com/crmne/egui;2df0f7e8e0ceaf0437986a3a7f4f2a8fc8dcefd2;egui-%commit%/crates/egui-winit'
+	[egui_extras]='https://github.com/crmne/egui;2df0f7e8e0ceaf0437986a3a7f4f2a8fc8dcefd2;egui-%commit%/crates/egui_extras'
+	[egui_glow]='https://github.com/crmne/egui;2df0f7e8e0ceaf0437986a3a7f4f2a8fc8dcefd2;egui-%commit%/crates/egui_glow'
+	[emath]='https://github.com/crmne/egui;2df0f7e8e0ceaf0437986a3a7f4f2a8fc8dcefd2;egui-%commit%/crates/emath'
+	[epaint]='https://github.com/crmne/egui;2df0f7e8e0ceaf0437986a3a7f4f2a8fc8dcefd2;egui-%commit%/crates/epaint'
+	[epaint_default_fonts]='https://github.com/crmne/egui;2df0f7e8e0ceaf0437986a3a7f4f2a8fc8dcefd2;egui-%commit%/crates/epaint_default_fonts'
+	[fastframe-audio]='https://github.com/crmne/fastframe;f142683166d072838277c8502e83786d492c00b2;fastframe-%commit%/crates/fastframe-audio'
+	[fastframe-autostart]='https://github.com/crmne/fastframe;f142683166d072838277c8502e83786d492c00b2;fastframe-%commit%/crates/fastframe-autostart'
+	[fastframe-desktop]='https://github.com/crmne/fastframe;f142683166d072838277c8502e83786d492c00b2;fastframe-%commit%/crates/fastframe-desktop'
+	[fastframe-dirs]='https://github.com/crmne/fastframe;f142683166d072838277c8502e83786d492c00b2;fastframe-%commit%/crates/fastframe-dirs'
+	[fastframe-dock]='https://github.com/crmne/fastframe;f142683166d072838277c8502e83786d492c00b2;fastframe-%commit%/crates/fastframe-dock'
+	[fastframe-emoji]='https://github.com/crmne/fastframe;f142683166d072838277c8502e83786d492c00b2;fastframe-%commit%/crates/fastframe-emoji'
+	[fastframe-file]='https://github.com/crmne/fastframe;f142683166d072838277c8502e83786d492c00b2;fastframe-%commit%/crates/fastframe-file'
+	[fastframe-fonts]='https://github.com/crmne/fastframe;f142683166d072838277c8502e83786d492c00b2;fastframe-%commit%/crates/fastframe-fonts'
+	[fastframe-i18n]='https://github.com/crmne/fastframe;f142683166d072838277c8502e83786d492c00b2;fastframe-%commit%/crates/fastframe-i18n'
+	[fastframe-icons]='https://github.com/crmne/fastframe;f142683166d072838277c8502e83786d492c00b2;fastframe-%commit%/crates/fastframe-icons'
+	[fastframe-instance]='https://github.com/crmne/fastframe;f142683166d072838277c8502e83786d492c00b2;fastframe-%commit%/crates/fastframe-instance'
+	[fastframe-log]='https://github.com/crmne/fastframe;f142683166d072838277c8502e83786d492c00b2;fastframe-%commit%/crates/fastframe-log'
+	[fastframe-notifications]='https://github.com/crmne/fastframe;f142683166d072838277c8502e83786d492c00b2;fastframe-%commit%/crates/fastframe-notifications'
+	[fastframe-power]='https://github.com/crmne/fastframe;f142683166d072838277c8502e83786d492c00b2;fastframe-%commit%/crates/fastframe-power'
+	[fastframe-scroll]='https://github.com/crmne/fastframe;f142683166d072838277c8502e83786d492c00b2;fastframe-%commit%/crates/fastframe-scroll'
+	[fastframe-shell]='https://github.com/crmne/fastframe;f142683166d072838277c8502e83786d492c00b2;fastframe-%commit%/crates/fastframe-shell'
+	[fastframe-text]='https://github.com/crmne/fastframe;f142683166d072838277c8502e83786d492c00b2;fastframe-%commit%/crates/fastframe-text'
+	[fastframe-theme]='https://github.com/crmne/fastframe;f142683166d072838277c8502e83786d492c00b2;fastframe-%commit%/crates/fastframe-theme'
+	[fastframe-titlebar]='https://github.com/crmne/fastframe;f142683166d072838277c8502e83786d492c00b2;fastframe-%commit%/crates/fastframe-titlebar'
+	[fastframe-tray]='https://github.com/crmne/fastframe;f142683166d072838277c8502e83786d492c00b2;fastframe-%commit%/crates/fastframe-tray'
+	[fastframe-ui]='https://github.com/crmne/fastframe;f142683166d072838277c8502e83786d492c00b2;fastframe-%commit%/crates/fastframe-ui'
+	[fastframe-update]='https://github.com/crmne/fastframe;f142683166d072838277c8502e83786d492c00b2;fastframe-%commit%/crates/fastframe-update'
 	[mp4]='https://github.com/crmne/mp4-rust;35560e94f5e871a2b2d88bfe964013b39af131e8;mp4-rust-%commit%'
 	[rodio]='https://github.com/crmne/rodio;742090d57a4c83b23bd990ba0dcf939d09dbeb94;rodio-%commit%'
 	[wacore]='https://github.com/oxidezap/whatsapp-rust;8d17998a49e08ffbc3d7ff24ba0df88819928572;whatsapp-rust-%commit%/wacore'
