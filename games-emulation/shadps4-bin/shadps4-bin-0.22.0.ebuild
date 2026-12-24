@@ -5,9 +5,9 @@ EAPI=8
 
 inherit desktop xdg
 
-# Commit behind upstream's annotated v.0.21.0 tag. The source archive supplies
+# Commit behind upstream's annotated v.0.22.0 tag. The source archive supplies
 # the core and embedded-data notices omitted from the binary release ZIP.
-SOURCE_COMMIT="11557f2eb60b3b00712c8887c30852de7615d6df"
+SOURCE_COMMIT="f8a5e8651821263bf756f85884c9579da77d5692"
 
 DESCRIPTION="Experimental PlayStation 4 emulator, official prebuilt SDL core"
 HOMEPAGE="https://shadps4.net/ https://github.com/shadps4-emu/shadPS4"
@@ -23,7 +23,7 @@ S="${WORKDIR}/squashfs-root"
 # and the optional upstream GCC runtimes. Preserve upstream's available notices;
 # this repack is not a replacement for a complete corresponding-source bundle.
 LICENSE="Apache-2.0 BSD BSD-2 Boost-1.0 CC0-1.0 FTL FraunhoferFDK GPL-2+
-	ISC LGPL-2.1+ MIT OFL-1.1 openssl ZLIB gcc-runtime-library-exception-3.1
+	ISC LGPL-2.1+ MIT OFL-1.1 openssl Unicode-3.0 ZLIB gcc-runtime-library-exception-3.1
 	libgcc libpng2 libstdc++"
 SLOT="0"
 KEYWORDS="-* ~amd64"
@@ -74,7 +74,7 @@ src_unpack() {
 	unpack "${P}-linux-sdl.zip" "${PN}-source-${SOURCE_COMMIT}.tar.gz"
 
 	# ELF section-table end and SquashFS superblock offset of the verified
-	# 0.21.0 AppImage. Re-audit this number on every version bump. Never run the
+	# 0.22.0 AppImage. Re-audit this number on every version bump. Never run the
 	# AppImage runtime during a build, and do not require a FUSE mount at runtime.
 	unsquashfs -no-progress -offset 944632 -d "${S}" \
 		"${WORKDIR}/Shadps4-sdl.AppImage" || die "AppImage extraction failed"
@@ -118,7 +118,7 @@ src_install() {
 	dobin "${T}/shadps4-core"
 
 	domenu usr/share/applications/net.shadps4.shadPS4.desktop
-	doicon -s scalable usr/share/icons/hicolor/scalable/apps/net.shadps4.shadPS4.svg
+	doicon -s 512 usr/share/icons/hicolor/512x512/apps/net.shadps4.shadPS4.png
 }
 
 pkg_postinst() {
