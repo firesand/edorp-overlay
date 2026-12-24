@@ -7,7 +7,7 @@ inherit desktop pax-utils xdg
 
 # Commit embedded in the upstream Flatpak bundle. Reject changed payloads even
 # when the CDN keeps the same versioned URL.
-FLATPAK_COMMIT="26d7f894fb5649189ecd3fc25ef882e17c52b651e9097206de0971b817e7f424"
+FLATPAK_COMMIT="79e7171494c1ded1dc398033d92cfaa6cea8fb40eac5edfca65f8ace6f33558c"
 
 DESCRIPTION="Offline image editor with layers, retouching and PSD support"
 HOMEPAGE="https://tenzen.studio/photon/"
