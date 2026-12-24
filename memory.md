@@ -2541,3 +2541,81 @@ local `PORTAGE_TMPDIR`.
   `X-KDE-Shortcuts=Ctrl+Alt+T`.
 - Gates: `.github/tests` 8/8; the CI pkgcheck gate exits 0 with no finding for
   this package; nvchecker reads 0.3.0 from download.kde.org.
+
+## claude-desktop 19.56994.1 (2026-12-24)
+
+- `app-misc/claude-desktop`: `19.39161.7` -> `19.56994.1` (both debs matched the
+  APT index; Electron `45.7.0` -> `45.8.2`, bundled Claude Code CLI `2.1.354` ->
+  `2.1.355`; same 105 files, control, scripts, 14 ELF objects, NEEDED and
+  GLIBC_2.34 floor; `pidfd_spawnp` still an untagged weak reference). The debs
+  are about 18 MB smaller: `ion-dist.asar` lost 39 MB (web assets, translations,
+  one wasm file), `app.asar` 7 MB and Electron's `resources.pak` 5.5 MB. No file
+  of the package itself is gone. Ebuild unchanged; emerged on GenX (amd64)
+  the same day, all 135 installed files verify; running since the
+  boot at 07:57 that day (its own log says 19.56994.1); arm64 only compared, not
+  staged.
+- Gates: `.github/tests` 8/8; the local lint gate exits 0 with no new finding.
+
+## Upstream audit (2026-12-24)
+
+- Branch `claude/upstream-updates-2026-12-24` off `main` `ffa280f`; the Claude
+  Desktop bump above is its own commit there.
+  The watcher (nvchecker, run locally, 50 of 50 entries) reported 8 more deltas,
+  all bumped here. The manual entries had not moved: Unigine 1.1, kernelsmith
+  HEAD 2026-10-27 without a tag, linuxmameui 404, asusctl 6.5.0, supergfxctl
+  5.2.7.
+  - `net-analyzer/bettercap`: `2.42.0` -> `2.43.0`. New userland USB WiFi
+    drivers with embedded Ralink/Realtek/MediaTek firmware, a WiFi rogue access
+    point and BlueZ-based Bluetooth modules. LICENSE gained `Clear-BSD GPL-2+ ISC
+    linux-fw-redistributable`; the last one is outside the default
+    `ACCEPT_LICENSE="-* @FREE"` (this machine accepts `*`, so it does not show
+    here), hence `metadata/package.license/edorp-bettercap`. The firmware notices
+    are installed, and
+    `net-wireless/bluez` and `sys-kernel/linux-firmware` are optfeatures (the
+    drivers read uncompressed firmware only). EGO_SUM rebuilt: 274 entries. The
+    caplets patch applies unchanged; the caplets snapshot is still the newest.
+    `/usr/local/share/bettercap` stays in the binary on purpose: it is upstream's
+    extra firmware directory, after `/lib/firmware`.
+    - TRAP: the first Manifest was WRONG. Portage shuffles the two
+      `mirror://goproxy` hosts, and `goproxy.io` answers `golang.org/x/*`
+      requests with an HTML redirect page and status 200.
+      Portage recorded 41 such pages (7 zips, 34 .mod files) and `ebuild
+      manifest` exited 0; only the build failed ("checksum mismatch"). Run
+      `.portage-tmp/audit-tools/gosum.py <go.sum>` after every Go manifest (add
+      `fix` to refetch from proxy.golang.org). None of the 162 entries shared
+      with 2.42.0 was affected.
+    - `TestRTL8852PowerAndFirmwareErrors` is skipped: it expects the firmware to
+      be missing, but the driver also searches `/lib/firmware`, so it panics on
+      a host with linux-firmware. With that directory hidden, all 16 driver
+      test packages pass, this test included. An upstream test bug, not reported.
+    - `>=dev-lang/go-1.25.0` added to BDEPEND (go.mod's version; QA notice).
+  - `net-im/zapfast`: `0.22.1` -> `0.22.2` (832 crates, 48 git crates from the
+    same 7 repositories, fastframe v0.20.0; same files and NEEDED; 2998 tests
+    pass, 28 ignored). CRATES and GIT_CRATES come from the new
+    `.portage-tmp/audit-tools/crates.py <Cargo.lock> <ebuild> [out]`.
+  - `games-emulation/shadps4-bin`: `0.21.0` -> `0.22.0` (GitHub digest matched;
+    offset 944632, floor 2.38, same ELF set and NEEDED). Upstream replaced the
+    SVG icon by a 512x512 PNG; `Unicode-3.0` added (`ime_japanese_charset.h`).
+    `src/core/ipc` is identical, so the launcher's `>=0.21.0` floor stays; it is
+    only raised together with a launcher bump. Big Picture mode starts. It writes
+    `imgui.ini` into the current directory.
+  - `app-misc/comfy-desktop`: `1.3.0` -> `1.4.0` (sha512 matched the feed). One
+    new file, `resources/lib/fta-sidecar.pyz` (template search; runs on the Python
+    environments the app provisions, so no new dependency). The shipped desktop file has a
+    stray `entry=[object Object]` line that `src_prepare` now removes.
+  - `app-misc/chatgpt-desktop` `26.1215.61830` -> `26.1218.51550`,
+    `app-misc/grok-bot` `1.14.0` -> `1.15.0`, `app-misc/unsloth-desktop`
+    `0.1.940_beta` -> `0.1.941_beta`, `media-gfx/photon-studio` `0.1.94` ->
+    `0.1.96`: checksums matched (Photon: ETag only, the vendor publishes none);
+    same file sets, ELF objects, NEEDED and GLIBC floors (2.28, 2.34, 2.34, and
+    Photon unchanged). Grok Bot's sandbox preflight exits 0.
+- Launched from the staged images in a hidden `kwin_wayland --virtual` session
+  with a scratch HOME: ChatGPT, Comfy, Grok Bot, Photon Studio, ZapFast, Unsloth
+  and shadPS4 all draw their first window. ZapFast shows a keyring error there
+  because the session has no Secret Service; the installed 0.22.1 does the same.
+- README: the QtLauncher snapshot texts still named two older releases; now
+  2026-12-12 (`588d2e3`).
+- Not tested: a real `emerge` of the eight, sign-in to any of the apps, a game in
+  shadPS4, bettercap on real WiFi, USB or Bluetooth hardware, arm64 builds.
+- Gates: `.github/tests` 8/8; the local lint gate exits 0 with no new finding
+  against the starting tree; `nvcmp --newer` is empty after the baselines moved.

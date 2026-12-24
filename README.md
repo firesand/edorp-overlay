@@ -44,9 +44,9 @@ local machine configuration do not belong in the overlay.
 
 ### General
 
-- `games-emulation/shadps4-bin`: official shadPS4 0.21.0 stable amd64 core.
+- `games-emulation/shadps4-bin`: official shadPS4 0.22.0 stable amd64 core.
 - `games-emulation/shadps4-qtlauncher-bin`: official QtLauncher snapshot
-  from 2026-11-06 (`ecc8507`), packaged separately from the emulator core.
+  from 2026-12-12 (`588d2e3`), packaged separately from the emulator core.
   Both packages extract the verified upstream AppImages under `/opt`, so
   neither FUSE nor an AppImage runtime is needed. See the shadPS4 section.
 - `net-misc/fluxcast`: imported from the existing FluxCast portable overlay
@@ -143,6 +143,9 @@ local machine configuration do not belong in the overlay.
   bounds checks, nl80211 support, and current compiler fixes.
 - `net-analyzer/bettercap`: modular network reconnaissance and auditing
   framework, built reproducibly from source with offline Go module distfiles.
+  Since 2.43 it embeds redistributable-only WiFi firmware, so it needs a
+  license entry (`metadata/package.license/edorp-bettercap`) as well as
+  `~amd64` keywording.
 - `sys-firmware/ds5dongle`: DualSense wireless bridge firmware for the
   Raspberry Pi Pico 2 W
   ([source](https://github.com/awalol/DS5Dongle)). Installs the upstream
@@ -181,7 +184,7 @@ local machine configuration do not belong in the overlay.
   ebuild builds the `ai-main` branch of the
   [firesand fork](https://github.com/firesand/photocraft-ai), which adds
   OpenAI-compatible and ComfyUI image services. See the PhotoCraft AI section.
-- `media-gfx/photon-studio`: Photon Studio 0.1.94, Tenzen Studio's offline image
+- `media-gfx/photon-studio`: Photon Studio 0.1.96, Tenzen Studio's offline image
   editor with layers, retouching and PSD support
   ([upstream](https://tenzen.studio/photon/)). The ebuild extracts the pinned
   Linux x64 Flatpak release and launches its bundled Electron application
@@ -247,7 +250,7 @@ local machine configuration do not belong in the overlay.
   edges, served on loopback and read in a browser
   ([source](https://github.com/evan-steinhilb/md2hd)). No npm dependencies;
   needs `~amd64` keywording (`metadata/package.accept_keywords/edorp-md2hd`).
-- `net-im/zapfast`: ZapFast 0.22.1, an unofficial native WhatsApp client
+- `net-im/zapfast`: ZapFast 0.22.2, an unofficial native WhatsApp client
   built with Rust and egui ([source](https://github.com/crmne/zapfast)).
   Built from pinned Cargo and git sources; needs `~amd64` keywording
   (`metadata/package.accept_keywords/edorp-zapfast`). Using an unofficial
@@ -759,7 +762,8 @@ does not have a working fallback without `hcxpcapngtool`. `hcxdumptool`,
 `pixiewps`, `mdk4`, `bully`, and `bettercap` remain optional capability
 packages; install only the workflows you need and accept their `~amd64`
 keywords explicitly. Bully is only selected when Wiflux is run with
-`--bully`; Bettercap is an alternative deauthentication backend.
+`--bully`; Bettercap is an alternative deauthentication backend and also needs
+the license entry in `metadata/package.license/edorp-bettercap`.
 
 Wiflux requires root for monitor mode and packet injection. Use it only on
 networks you own or have explicit permission to audit. It will not unpack a
@@ -876,9 +880,9 @@ echo "sys-power/asusctl gui" | sudo tee /etc/portage/package.use/edorp-asus
 
 ### shadPS4
 
-The core package follows stable upstream releases (currently **0.21.0**).
+The core package follows stable upstream releases (currently **0.22.0**).
 QtLauncher publishes rolling prerelease snapshots; its ebuild pins the
-2026-10-26 release commit and includes the full UTC commit timestamp in its
+2026-12-12 release commit and includes the full UTC commit timestamp in its
 version. Both packages require glibc >= 2.38; the core requires an
 x86-64-v3 (AVX2-era) CPU. A Vulkan-capable GPU
 and driver are required; game compatibility varies.

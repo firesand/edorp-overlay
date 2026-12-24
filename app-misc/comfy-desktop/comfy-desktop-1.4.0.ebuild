@@ -10,7 +10,7 @@ inherit desktop optfeature pax-utils unpacker xdg
 # so cannot be pinned by a Manifest. The build id changes with each release;
 # the current one is listed in
 # https://download.todesktop.com/241130tqe9q3y/latest-linux.yml
-BUILD_ID="261215j6adxhuvh"
+BUILD_ID="2612235e8f4sqz4"
 
 DESCRIPTION="Official desktop application for installing and running ComfyUI"
 HOMEPAGE="https://www.comfy.org/download
@@ -87,8 +87,10 @@ src_prepare() {
 
 	# Upstream wraps the binary in a shell test for user namespaces and a
 	# path with a space in it; the setuid sandbox installed below makes the
-	# fallback unnecessary.
+	# fallback unnecessary. The 1.4.0 entry also gained a stray
+	# "entry=[object Object]" line, which is not a valid key.
 	sed -i \
+		-e '/^entry=/d' \
 		-e 's|^Exec=.*|Exec=comfyui-desktop-2 %U|' \
 		-e 's|^Comment=.*|Comment=Install, run, and manage ComfyUI|' \
 		-e 's|^Categories=.*|Categories=Graphics;ArtificialIntelligence;|' \

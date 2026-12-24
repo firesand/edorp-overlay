@@ -1,0 +1,4 @@
+# Since 2.43.0 bettercap embeds Ralink and Realtek WiFi firmware that may only
+# be redistributed, so it is outside Gentoo's default @FREE license set. The
+# notices are installed under /usr/share/doc/bettercap-<version>/licenses.
+net-analyzer/bettercap linux-fw-redistributable

@@ -77,7 +77,7 @@ source = "regex"
 url = "https://download.todesktop.com/241130tqe9q3y/latest-linux.yml"
 regex = 'version: ([0-9][0-9.]*)'
 policy = "review"
-note = "Each release also changes the build id in the immutable download URL: copy it from the feed's .deb entry into BUILD_ID, then regenerate the Manifest."
+note = "Each release also changes the build id in the immutable download URL: copy it from the feed's .deb entry into BUILD_ID, then regenerate the Manifest. Validate the installed .desktop file: 1.4.0 shipped a stray entry=[object Object] line that src_prepare removes; drop that sed once upstream does."
 
 # Grok Bot's stable Linux x64 API publishes the version and exact .deb URL.
 ["app-misc/grok-bot"]
@@ -177,7 +177,7 @@ github = "shadps4-emu/shadPS4"
 use_latest_release = true
 prefix = "v."
 policy = "review"
-note = "Track stable core releases only. Refresh the pinned Linux SDL archive and source notices, inspect bundled libraries and their ABI floors, and test core startup plus QtLauncher IPC."
+note = "Track stable core releases only. Refresh the pinned Linux SDL archive and source notices, inspect bundled libraries and their ABI floors, and test core startup plus QtLauncher IPC. Compare the source LICENSES directory with LICENSE; the icon is a 512x512 PNG since 0.22.0."
 
 # QtLauncher publishes rolling prereleases, so /releases/latest returns 404.
 # Use entry update timestamps from the public Atom feed rather than SHA
@@ -285,7 +285,7 @@ github = "bettercap/bettercap"
 use_latest_release = true
 prefix = "v"
 policy = "review"
-note = "Audit the Go module list, downstream patch, and pinned caplets revision."
+note = "Rebuild EGO_SUM from go.sum, then check every fetched module file against its h1: hash before trusting the Manifest: the goproxy.io fallback mirror answers golang.org/x requests with an HTML page and status 200, which the Manifest then records (2.43.0). Audit the downstream caplets patch, the pinned caplets revision, and the licenses of the WiFi firmware embedded since 2.43.0."
 
 # Nested snapshot pinned independently by the Bettercap ebuild.
 ["net-analyzer/bettercap::caplets"]
@@ -301,7 +301,7 @@ github = "crmne/zapfast"
 use_latest_release = true
 prefix = "v"
 policy = "review"
-note = "Regenerate and review the large Cargo dependency list, all seven pinned git repositories (cpal, egui, fastframe, mp4-rust, rodio, whatsapp-rust, winit), native dependencies, and bundled asset licenses. A fastframe tag bump can add crates (v0.19.0 added fastframe-ui): every git+ package in Cargo.lock needs a GIT_CRATES entry at the locked commit."
+note = "Regenerate and review the large Cargo dependency list, all seven pinned git repositories (cpal, egui, fastframe, mp4-rust, rodio, whatsapp-rust, winit), native dependencies, and bundled asset licenses. A fastframe tag bump can add crates (v0.19.0 added fastframe-ui): every git+ package in Cargo.lock needs a GIT_CRATES entry at the locked commit. Compare the highest crate rust-version with RUST_MIN_VER."
 
 ["net-misc/fluxcast"]
 source = "pypi"

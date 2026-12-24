@@ -7,7 +7,7 @@ inherit desktop linux-info optfeature pax-utils unpacker xdg
 
 # The official release feed pins this version to a specific build. Its
 # download URLs are immutable, unlike the latest-download endpoint.
-GROK_BOT_BUILD="ca06e62d39cec89bf1a79e14035cdf8ff12a959e"
+GROK_BOT_BUILD="b05bb87942c0498c7e20d1a779a19aaae97b632f"
 GROK_BOT_URI="https://downloads.cursor.com/grokbot/stable/${GROK_BOT_BUILD}/linux"
 
 DESCRIPTION="Grok Bot desktop client for persistent cloud AI agents"
