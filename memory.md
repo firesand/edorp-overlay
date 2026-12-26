@@ -2619,3 +2619,53 @@ local `PORTAGE_TMPDIR`.
   shadPS4, bettercap on real WiFi, USB or Bluetooth hardware, arm64 builds.
 - Gates: `.github/tests` 8/8; the local lint gate exits 0 with no new finding
   against the starting tree; `nvcmp --newer` is empty after the baselines moved.
+
+## New package: app-office/wordcraft (2026-12-25)
+
+- Added `app-office/wordcraft` `0.22.0` (new `app-office` category) for
+  https://github.com/storytold/wordcraft, tag `v0.22.0` = `e059dd7e`
+  (2026-12-23). Upstream calls it alpha. Same atom as GURU's 0.6.1, which has no
+  maintainer and whose SRC_URI does not fetch the font and translation data;
+  EDORP's newer version wins.
+- Built from source, sibling of `media-gfx/photocraft-ai`: 738 crates and 127 git
+  crates from nine tarballs. `src_prepare` rewrites `[patch.crates-io]` to the
+  unpacked forks and dies when a `git =` entry is left over.
+- TRAP: the fonts and the translations are separate repositories, and a build
+  without them succeeds with an English-only interface and no CJK, Arabic,
+  Hebrew or Thai fonts. The ebuild fetches both at the revisions the release
+  used (`craft-fonts-ref` in the tag's `.github/workflows/release.yml`, and
+  `craft-i18n.rev`) and sets `CRAFT_FONTS_REQUIRED` / `CRAFT_I18N_REQUIRED`, which
+  turn missing data into a build failure. `src_prepare` compares the i18n pin with
+  `craft-i18n.rev`; the fonts pin has to be checked by hand.
+- LICENSE is read from every crate's `Cargo.toml`, plus the embedded data
+  (OFL-1.1 fonts, SCOWL and Ispell as `myspell-en_CA-KevinAtkinson`, the Moby list,
+  hyphenation patterns) and `Old-MIT` for the vendored HarfBuzz. All in `@FREE`.
+- Only pkg-config and a C++ compiler are needed besides Rust: `bindgen` and
+  `clang-sys` are in the lockfile but not in the Linux tree.
+- The binaries link only glibc and libgcc_s; X11, Wayland, EGL, Vulkan, D-Bus and
+  fontconfig are opened with dlopen(), so RDEPEND lists them by hand.
+- The updater never replaces `/usr/bin/wordcraft` when no dpkg, rpm or pacman
+  database claims it (craft-libs `crates/update/src/self_update/detect.rs`). The
+  check at start is left on; Download only opens the release page.
+- "Pre-stripped files" in the build log comes from this host's
+  `RUSTFLAGS="-C strip=symbols"`, not from upstream.
+- Compared with the official Linux tarball (SHA-256 matched GitHub's digest): same
+  file list except the two LICENSE files, identical desktop, AppStream, MIME,
+  man and completion files, same NEEDED. `wordcraft-cli` gives the same PDF pages
+  and the same command list, and embeds Noto Sans CJK, Arabic, Hebrew, Thai,
+  Devanagari and Georgian when fontconfig finds no font.
+- Launched in a hidden `kwin_wayland --virtual` session: start page, a `.docx` with
+  the German interface, and native Wayland (`WORDCRAFT_WAYLAND=1`).
+- Upstream's suite, run by hand in a debug build of an unpacked copy (not through
+  Portage's test phase): about 8100 tests pass and 12 fail. Eleven are in
+  `wordcraft-validate` and only need a git checkout (349 of 349 pass in one). The
+  twelfth, `symbol_thumbnails_read_in_the_strips_real_tiles`, is upstream issue
+  9438, open, with the same message; it also fails with the host's fonts hidden.
+  `RESTRICT="test"`, because the suite rebuilds the workspace (11 GB) and runs for
+  over five minutes.
+- The rewritten Cargo.lock resolves the same 884 packages and versions as upstream's.
+- Not tested: a real `emerge` (so `pkg_postinst` never ran), printing, Read
+  Aloud, the file dialogs (they need xdg-desktop-portal), Rust 1.95 (built with
+  1.100).
+- Gates: `.github/tests` 8/8; the local pkgcheck gate exits 0 with no finding for
+  this package; nvchecker reads 0.22.0.
