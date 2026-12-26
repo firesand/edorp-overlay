@@ -46,7 +46,7 @@ local machine configuration do not belong in the overlay.
 
 - `games-emulation/shadps4-bin`: official shadPS4 0.22.0 stable amd64 core.
 - `games-emulation/shadps4-qtlauncher-bin`: official QtLauncher snapshot
-  from 2026-12-12 (`588d2e3`), packaged separately from the emulator core.
+  from 2026-12-26 (`3bf20a1`), packaged separately from the emulator core.
   Both packages extract the verified upstream AppImages under `/opt`, so
   neither FUSE nor an AppImage runtime is needed. See the shadPS4 section.
 - `net-misc/fluxcast`: imported from the existing FluxCast portable overlay
@@ -178,20 +178,20 @@ local machine configuration do not belong in the overlay.
   are installed in `/usr/lib64/opencadstudio/` and `/usr/bin/OpenCADStudio`
   is a symlink to it; without the flag the binary goes to `/usr/bin` as
   before.
-- `media-gfx/photocraft-ai`: PhotoCraft AI 0.24.2 beta 4
-  (`v0.24.2-ai-beta.4.0.2`, packaged as `0.24.2_beta4_p0_p2`),
+- `media-gfx/photocraft-ai`: PhotoCraft AI 0.24.6 beta 4
+  (`v0.24.6-ai-beta.4.0.3`, packaged as `0.24.6_beta4_p0_p3`),
   an unofficial community fork of the Rust PhotoCraft image editor with AI
   editing built into the interface
   ([source](https://github.com/BLEZZ0102/photocraft-ai)). Upstream only
   publishes Windows binaries, so the ebuild builds the pinned git tag from
   source; Cargo dependencies come from `CRATES` plus `GIT_CRATES` for
-  upstream's egui, winit, craft-libs and winprint forks. Requires Rust >= 1.95
-  and `~amd64` keywording
+  upstream's egui, winit, craft-libs, HarfBuzz and winprint forks. Requires
+  Rust >= 1.95 and `~amd64` keywording
   (`metadata/package.accept_keywords/edorp-photocraft-ai`). The live `9999`
   ebuild builds the `ai-main` branch of the
   [firesand fork](https://github.com/firesand/photocraft-ai), which adds
   OpenAI-compatible and ComfyUI image services. See the PhotoCraft AI section.
-- `media-gfx/photon-studio`: Photon Studio 0.1.96, Tenzen Studio's offline image
+- `media-gfx/photon-studio`: Photon Studio 0.1.98, Tenzen Studio's offline image
   editor with layers, retouching and PSD support
   ([upstream](https://tenzen.studio/photon/)). The ebuild extracts the pinned
   Linux x64 Flatpak release and launches its bundled Electron application
@@ -365,7 +365,9 @@ PhotoCraft AI is a community fork of PhotoCraft by BLEZZ0102, not an official
 ArtCraft release. Upstream publishes Windows MSI/portable builds only, so this
 package compiles the tagged source with Rust >= 1.95. The `heif` USE flag is
 on by default to match the official builds; it uses the pure-Rust `heic-rs`
-decoder and adds no system library.
+decoder and adds no system library. The release also embeds upstream's interface
+translations and its fonts for Japanese, Chinese, Korean, Arabic, Hebrew, Thai,
+Indic and other scripts, like the official builds.
 
 It installs `photocraft`, `photocraft-cli` (with man pages and bash, zsh and
 fish completions), the `ai.storyteller.photocraft` desktop entry, MIME types,
@@ -931,7 +933,7 @@ echo "sys-power/asusctl gui" | sudo tee /etc/portage/package.use/edorp-asus
 
 The core package follows stable upstream releases (currently **0.22.0**).
 QtLauncher publishes rolling prerelease snapshots; its ebuild pins the
-2026-12-12 release commit and includes the full UTC commit timestamp in its
+2026-12-26 release commit and includes the full UTC commit timestamp in its
 version. Both packages require glibc >= 2.38; the core requires an
 x86-64-v3 (AVX2-era) CPU. A Vulkan-capable GPU
 and driver are required; game compatibility varies.

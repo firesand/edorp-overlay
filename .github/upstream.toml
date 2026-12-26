@@ -266,7 +266,7 @@ prefix = "v"
 from_pattern = '-ai-beta\.([0-9]+)((?:\.[0-9]+)*)$'
 to_pattern = '_beta\1+0\2'
 policy = "review"
-note = "Map +0.M.P point-fix suffixes to _pM_pP in the Gentoo ebuild PV (e.g. 0.20.1_beta3+0.1.2 -> 0.20.1_beta3_p1_p2). Regenerate CRATES/GIT_CRATES (egui, winit, craft-libs and winprint forks), check [patch.crates-io] rewrites, update PHOTOCRAFT_COMMIT and PHOTOCRAFT_DATE, and check whether a stable tag scheme has replaced -ai-beta.N. Check how many commits of craft-libs Cargo.lock pins: one since 0.24.2 (which also folded the vectorcraft crates into craft-libs), but 0.23.1_beta4_p0_p1 pinned two and its GIT_CRATES had to be unified onto one."
+note = "Map +0.M.P point-fix suffixes to _pM_pP in the Gentoo ebuild PV (e.g. 0.20.1_beta3+0.1.2 -> 0.20.1_beta3_p1_p2). Regenerate CRATES/GIT_CRATES (egui, winit, craft-libs, craft-ai-integrations, winprint and, since 0.24.6, harfbuzz), check [patch.crates-io] rewrites, update PHOTOCRAFT_COMMIT and PHOTOCRAFT_DATE from the tag, CRAFT_FONTS_COMMIT from craft-fonts-ref in the tag's .github/workflows/release.yml and CRAFT_I18N_COMMIT from craft-i18n.rev (src_prepare checks only the latter; a build without them succeeds with an English-only interface), and check whether a stable tag scheme has replaced -ai-beta.N. Check how many commits of craft-libs Cargo.lock pins: one since 0.24.2 (which also folded the vectorcraft crates into craft-libs), but 0.23.1_beta4_p0_p1 pinned two and its GIT_CRATES had to be unified onto one. Recheck the licences of the crates and the embedded data (assets/dict gained a CC-BY-SA-4.0 German list in 0.24.6)."
 
 ["media-gfx/photon-studio"]
 source = "regex"
