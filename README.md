@@ -93,6 +93,13 @@ local machine configuration do not belong in the overlay.
   ([source](https://invent.kde.org/utilities/kwi)). Built from the signed KDE
   release tarball. Needs `~amd64` keywording
   (`metadata/package.accept_keywords/edorp-kwi`). See the Kwi section.
+- `app-office/wordcraft`: WordCraft 0.22.0, a Rust word processor with a ribbon
+  interface that reads and writes `.docx` and exports PDF
+  ([source](https://github.com/storytold/wordcraft)). Built from source with
+  upstream's font, dictionary and translation data; upstream calls it alpha.
+  Requires Rust >= 1.95 and `~amd64` keywording
+  (`metadata/package.accept_keywords/edorp-wordcraft`). See the WordCraft
+  section.
 - `app-text/markitdown`: Microsoft MarkItDown command-line tool and Python
   library for converting supported documents to Markdown. The base package
   includes HTML, plain text, CSV, JSON, XML/RSS, EPUB, Jupyter notebook, and
@@ -268,7 +275,8 @@ A few EDORP packages use the same category and name as ebuilds in other
 repositories: `app-misc/claude-desktop`, `app-misc/chatgpt-desktop` and
 `dev-util/grok-build-bin` (gentoo-zh), `gui-apps/walker` and
 `games-util/goverlay` (GURU, where GURU carries older releases lacking the Rust
-rewrite or the integrated PasCube benchmark and `bgmod` wrapper), and
+rewrite or the integrated PasCube benchmark and `bgmod` wrapper),
+`app-office/wordcraft` (GURU, at 0.6.1 when EDORP added 0.22.0), and
 `gui-terms/kwi` (the KDE team's `gentoo/kde` overlay, at 0.2.0 when EDORP added
 0.3.0). That is
 deliberate and needs no per-version pinning, because Portage compares versions
@@ -678,6 +686,47 @@ and Kate ask for Konsole's component by name, so they keep using Konsole.
 Kwi and Konsole both declare Ctrl+Alt+T as their launch shortcut. With both
 installed, choose which one gets it under System Settings > Keyboard >
 Shortcuts.
+
+### WordCraft
+
+```bash
+sudo cp metadata/package.accept_keywords/edorp-wordcraft \
+  /etc/portage/package.accept_keywords/edorp-wordcraft
+sudo emerge -av app-office/wordcraft
+```
+
+Upstream describes WordCraft as alpha software, so keep a copy of important
+documents before saving over them.
+
+Update it through Portage. WordCraft asks upstream for a newer release each time
+it starts; Download in that prompt opens the release page and does not change
+the installed copy.
+
+The build embeds the same data as the official releases: fonts for CJK, Arabic,
+Hebrew, Thai and other scripts, the interface translations, the English spelling
+dictionaries and the hyphenation patterns. Without that data WordCraft still
+builds, but with an English-only interface and missing glyphs, so the ebuild
+fails instead.
+
+On Wayland it runs through XWayland by default, because upstream's drag and drop
+needs it. Choose native Wayland under File > Options > Advanced > Linux display
+server, or start it with `WORDCRAFT_WAYLAND=1`.
+
+`wordcraft-cli` works without a display:
+
+```bash
+wordcraft-cli convert report.docx report.pdf
+```
+
+MCP clients can use it as a server; the two options name the folders it may read
+and write:
+
+```bash
+wordcraft-cli mcp --headless --automation-read-root DIR --automation-write-root DIR
+```
+
+Read Aloud needs `app-accessibility/espeak-ng` or
+`app-accessibility/speech-dispatcher`, and printing needs `net-print/cups`.
 
 ### Walker
 
