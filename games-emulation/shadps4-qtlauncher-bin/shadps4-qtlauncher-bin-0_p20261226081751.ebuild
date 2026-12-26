@@ -5,8 +5,8 @@ EAPI=8
 
 inherit desktop xdg
 
-MY_COMMIT="588d2e34faa7f33b72233a16ab94fb0ee8dae40c"
-MY_DATE="2026-12-12"
+MY_COMMIT="3bf20a1c80e8d8aa582479c2c0318ffc4abe5c91"
+MY_DATE="2026-12-26"
 MY_TAG="shadPS4QtLauncher-${MY_DATE}-${MY_COMMIT}"
 
 DESCRIPTION="Official Qt launcher for the shadPS4 PlayStation 4 emulator"
