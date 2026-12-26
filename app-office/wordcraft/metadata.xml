@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>edohikmahtiar@me.com</email>
+		<name>Edo Hikmahtiar</name>
+	</maintainer>
+	<longdescription lang="en">
+		WordCraft is an open-source native word processor written in Rust, with
+		a ribbon interface, page layout, tracked changes, comments, tables,
+		styles and spell checking. It reads and writes Word .docx documents and
+		exports PDF. Includes wordcraft-cli, a headless converter, scripting
+		tool and MCP server. Upstream considers it alpha software.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">storytold/wordcraft</remote-id>
+		<bugs-to>https://github.com/storytold/wordcraft/issues</bugs-to>
+	</upstream>
+</pkgmetadata>
