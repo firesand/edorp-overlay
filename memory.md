@@ -2669,3 +2669,56 @@ local `PORTAGE_TMPDIR`.
   1.100).
 - Gates: `.github/tests` 8/8; the local pkgcheck gate exits 0 with no finding for
   this package; nvchecker reads 0.22.0.
+
+## Upstream audit (2026-12-27)
+
+- Branch `claude/upstream-updates-2026-12-27`, cut from the tip of
+  `claude/wordcraft` (PR #55, merged since, `main` = `4323d2c`). The watcher
+  (nvchecker, run locally, all 51 entries) reported six deltas, all bumped here.
+  The manual entries had not moved: Unigine 1.1, kernelsmith HEAD 2026-10-27
+  without a tag, linuxmameui 404, asusctl 6.5.0, supergfxctl 5.2.7.
+  - `media-gfx/photocraft-ai`: `0.24.2_beta4_p0_p2` -> `0.24.6_beta4_p0_p3`
+    (927 crates, 128 git crates; every crate matches Cargo.lock's checksum). New
+    git source `storytold/harfbuzz` (`harfbuzz-subset-sys`, compiles HarfBuzz's
+    bundled C++). LICENSE gained `CC-BY-SA-4.0` (German Morphy word list, embedded
+    by `crates/text`) and `Old-MIT` (HarfBuzz).
+    - TRAP: the translations left the source tree in 0.23.1 (`craft-i18n.rev`),
+      and a build without `CRAFT_I18N_DIR` succeeds with an English-only
+      interface; EDORP's 0.24.2 package had that defect. The fonts are
+      a separate repository too (`craft-fonts-ref` in the tag's `release.yml`);
+      without them the app falls back to installed system fonts. The ebuild now
+      fetches both and sets `CRAFT_I18N_REQUIRED` / `CRAFT_FONTS_REQUIRED`, as
+      wordcraft does. Quick check during a build: `craft_i18n.rs` and
+      `craft_fonts.rs` under `target/release/build/*/out` must not be empty.
+    - The live `9999` ebuild keeps its translations: `ai-main` (0.19) still has them
+      in its tree. It does not embed the fonts and uses the installed ones; left
+      as it was.
+    - `craft-font-os-fontconfig` is new and opens `libfontconfig.so.1` with dlopen();
+      RDEPEND gained `media-libs/fontconfig` and `sys-apps/dbus` (libdbus was
+      already loaded that way). NEEDED is still only glibc and libgcc_s.
+    - Launched in English and Japanese (translated menus), and `photocraft-cli`
+      converts PNG to PSD, JPEG and WebP.
+  - `app-misc/claude-desktop`: `19.56994.1` -> `20.3155.1`. Same control file, ELF
+    set, NEEDED and glibc floor (2.34) on amd64 and arm64; the web interface moved into
+    `ion-dist.asar`; bundled Claude Code CLI 2.1.355 -> 2.1.358.
+  - `games-emulation/shadps4-qtlauncher-bin`: `0_p20261212132754` ->
+    `0_p20261226081751` (`3bf20a1`). Offset still 944632, same 130 ELF files. Fixes
+    launching by game ID with disabled folders and the Vulkan device order. IPC is
+    unchanged, so the core floor stays `>=0.21.0`.
+  - `app-misc/grok-bot` `1.15.0` -> `1.15.1` (sandbox preflight exits 0),
+    `app-misc/unsloth-desktop` `0.1.941_beta` -> `0.1.942_beta`,
+    `media-gfx/photon-studio` `0.1.96` -> `0.1.98`: same file sets, ELF objects and
+    glibc floors.
+  - Checksums match the vendors' for Claude, Grok Bot, Unsloth and QtLauncher; Photon
+    publishes none, so only the ETag was compared.
+- Launched from the staged images in a hidden `kwin_wayland --virtual` session with a
+  scratch HOME: Grok Bot, Photon Studio, Unsloth, QtLauncher and PhotoCraft AI all draw
+  their first window.
+  - TRAP: while the real session is locked, the hidden KWin copies that state from logind
+    and the screenshot shows a lock screen although the app is alive. Start the test
+    session with `--no-lockscreen`, and always look at the picture.
+- Not tested: a real `emerge` of the six, Claude Desktop's window (the audit ran inside
+  it), sign-in to any of the apps, a game started from QtLauncher, AI edits in
+  PhotoCraft, arm64 builds.
+- Gates: `.github/tests` 8/8; the local lint gate exits 0 with no new finding against
+  the starting tree; `nvcmp --newer` is empty after the baselines moved.
