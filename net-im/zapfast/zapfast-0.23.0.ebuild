@@ -66,6 +66,7 @@ CRATES="
 	base64@0.22.1
 	base64@0.23.1
 	bindgen@0.72.1
+	bindgen@0.73.2
 	bit-set@0.10.0
 	bit-vec@0.9.1
 	bitflags@1.3.2
@@ -136,11 +137,13 @@ CRATES="
 	core-graphics@0.19.2
 	core-graphics@0.23.2
 	core-media-sys@0.1.2
+	core-models@0.0.7
 	core-video-sys@0.1.4
 	coreaudio-rs@0.14.2
 	cpubits@0.1.1
 	cpufeatures@0.2.17
 	cpufeatures@0.3.1
+	crabgrind@0.4.0
 	crc32c@0.6.8
 	crc32fast@1.5.1
 	critical-section@1.2.0
@@ -151,7 +154,7 @@ CRATES="
 	crypto-common@0.2.2
 	ctr@0.10.1
 	ctr@0.9.2
-	ctutils@0.4.5
+	ctutils@0.4.9
 	cursor-icon@1.2.0
 	darling@0.24.1
 	darling_core@0.24.1
@@ -265,6 +268,12 @@ CRATES="
 	hashbrown@0.15.5
 	hashbrown@0.17.1
 	hashlink@0.12.1
+	hax-lib-macros-types@0.3.7
+	hax-lib-macros-types@0.4.2
+	hax-lib-macros@0.3.7
+	hax-lib-macros@0.4.2
+	hax-lib@0.3.7
+	hax-lib@0.4.2
 	heapless@0.7.17
 	heck@0.5.0
 	hermit-abi@0.5.2
@@ -324,6 +333,8 @@ CRATES="
 	jni@0.22.4
 	jobserver@0.1.35
 	js-sys@0.3.104
+	keccak@0.2.2
+	kem@0.3.0
 	keyboard-types@0.8.3
 	keyring-core@1.1.0
 	khronos_api@3.1.0
@@ -334,6 +345,12 @@ CRATES="
 	kurbo@0.13.1
 	lazy_static@1.5.0
 	libc@0.2.191
+	libcrux-intrinsics@0.0.10
+	libcrux-ml-kem@0.0.12
+	libcrux-platform@0.0.4
+	libcrux-secrets@0.0.8
+	libcrux-sha3@0.0.12
+	libcrux-traits@0.0.10
 	libloading@0.8.9
 	libm@0.2.16
 	libredox@0.1.21
@@ -368,6 +385,8 @@ CRATES="
 	miniz_oxide@0.8.9
 	miniz_oxide@0.9.1
 	mio@1.2.2
+	ml-kem@0.3.7
+	module-lattice@0.2.7
 	moxcms@0.8.1
 	muda@0.22.0
 	munge@0.4.7
@@ -501,6 +520,8 @@ CRATES="
 	powerfmt@0.2.0
 	prettyplease@0.3.0
 	proc-macro-crate@3.5.0
+	proc-macro-error-attr2@2.0.0
+	proc-macro-error2@2.0.1
 	proc-macro2@1.0.107
 	profiling@1.0.18
 	ptr_meta@0.3.2
@@ -594,6 +615,8 @@ CRATES="
 	sha1@0.11.0
 	sha1_smol@1.0.1
 	sha2@0.11.3
+	sha3@0.12.0
+	shake@0.1.0
 	shlex@1.3.0
 	shlex@2.0.1
 	signal-hook-registry@1.4.8
@@ -621,6 +644,7 @@ CRATES="
 	sonora-simd@0.2.0
 	sonora@0.2.0
 	spin@0.9.9
+	sponge-cursor@0.1.0
 	sqlcipher-src@420.0.0+sqlcipher-4.20.0-sqlite-3.54.1-libtomcrypt-1.18.2
 	sqlite-wasm-rs@0.6.3
 	sqlstate@0.2.0
@@ -840,7 +864,7 @@ CRATES="
 
 declare -A GIT_CRATES=(
 	[cpal]='https://github.com/crmne/cpal;fcd8b6ebee9d822426fa8d6839cdd89af6e0d491;cpal-%commit%'
-	[dpi]='https://github.com/crmne/winit;87de1de06e4561e7a77a1f05ab337fbaac4adbb9;winit-%commit%/dpi'
+	[dpi]='https://github.com/crmne/winit;6da77fa582d4945fc5f0843e835cee8a963c1789;winit-%commit%/dpi'
 	[ecolor]='https://github.com/crmne/egui;2df0f7e8e0ceaf0437986a3a7f4f2a8fc8dcefd2;egui-%commit%/crates/ecolor'
 	[eframe]='https://github.com/crmne/egui;2df0f7e8e0ceaf0437986a3a7f4f2a8fc8dcefd2;egui-%commit%/crates/eframe'
 	[egui]='https://github.com/crmne/egui;2df0f7e8e0ceaf0437986a3a7f4f2a8fc8dcefd2;egui-%commit%/crates/egui'
@@ -875,18 +899,18 @@ declare -A GIT_CRATES=(
 	[fastframe-update]='https://github.com/crmne/fastframe;f142683166d072838277c8502e83786d492c00b2;fastframe-%commit%/crates/fastframe-update'
 	[mp4]='https://github.com/crmne/mp4-rust;35560e94f5e871a2b2d88bfe964013b39af131e8;mp4-rust-%commit%'
 	[rodio]='https://github.com/crmne/rodio;742090d57a4c83b23bd990ba0dcf939d09dbeb94;rodio-%commit%'
-	[wacore]='https://github.com/oxidezap/whatsapp-rust;8d17998a49e08ffbc3d7ff24ba0df88819928572;whatsapp-rust-%commit%/wacore'
-	[wacore-appstate]='https://github.com/oxidezap/whatsapp-rust;8d17998a49e08ffbc3d7ff24ba0df88819928572;whatsapp-rust-%commit%/wacore/appstate'
-	[wacore-binary]='https://github.com/oxidezap/whatsapp-rust;8d17998a49e08ffbc3d7ff24ba0df88819928572;whatsapp-rust-%commit%/wacore/binary'
-	[wacore-derive]='https://github.com/oxidezap/whatsapp-rust;8d17998a49e08ffbc3d7ff24ba0df88819928572;whatsapp-rust-%commit%/wacore/derive'
-	[wacore-libsignal]='https://github.com/oxidezap/whatsapp-rust;8d17998a49e08ffbc3d7ff24ba0df88819928572;whatsapp-rust-%commit%/wacore/libsignal'
-	[wacore-noise]='https://github.com/oxidezap/whatsapp-rust;8d17998a49e08ffbc3d7ff24ba0df88819928572;whatsapp-rust-%commit%/wacore/noise'
-	[waproto]='https://github.com/oxidezap/whatsapp-rust;8d17998a49e08ffbc3d7ff24ba0df88819928572;whatsapp-rust-%commit%/waproto'
-	[whatsapp-rust]='https://github.com/oxidezap/whatsapp-rust;8d17998a49e08ffbc3d7ff24ba0df88819928572;whatsapp-rust-%commit%'
-	[whatsapp-rust-sqlite-storage]='https://github.com/oxidezap/whatsapp-rust;8d17998a49e08ffbc3d7ff24ba0df88819928572;whatsapp-rust-%commit%/storages/sqlite-storage'
-	[whatsapp-rust-tokio-transport]='https://github.com/oxidezap/whatsapp-rust;8d17998a49e08ffbc3d7ff24ba0df88819928572;whatsapp-rust-%commit%/transports/tokio-transport'
-	[whatsapp-rust-ureq-http-client]='https://github.com/oxidezap/whatsapp-rust;8d17998a49e08ffbc3d7ff24ba0df88819928572;whatsapp-rust-%commit%/http_clients/ureq-client'
-	[winit]='https://github.com/crmne/winit;87de1de06e4561e7a77a1f05ab337fbaac4adbb9;winit-%commit%'
+	[wacore]='https://github.com/oxidezap/whatsapp-rust;5c78c7d9125a96c454a8060cf998a66edfaf90db;whatsapp-rust-%commit%/wacore'
+	[wacore-appstate]='https://github.com/oxidezap/whatsapp-rust;5c78c7d9125a96c454a8060cf998a66edfaf90db;whatsapp-rust-%commit%/wacore/appstate'
+	[wacore-binary]='https://github.com/oxidezap/whatsapp-rust;5c78c7d9125a96c454a8060cf998a66edfaf90db;whatsapp-rust-%commit%/wacore/binary'
+	[wacore-derive]='https://github.com/oxidezap/whatsapp-rust;5c78c7d9125a96c454a8060cf998a66edfaf90db;whatsapp-rust-%commit%/wacore/derive'
+	[wacore-libsignal]='https://github.com/oxidezap/whatsapp-rust;5c78c7d9125a96c454a8060cf998a66edfaf90db;whatsapp-rust-%commit%/wacore/libsignal'
+	[wacore-noise]='https://github.com/oxidezap/whatsapp-rust;5c78c7d9125a96c454a8060cf998a66edfaf90db;whatsapp-rust-%commit%/wacore/noise'
+	[waproto]='https://github.com/oxidezap/whatsapp-rust;5c78c7d9125a96c454a8060cf998a66edfaf90db;whatsapp-rust-%commit%/waproto'
+	[whatsapp-rust]='https://github.com/oxidezap/whatsapp-rust;5c78c7d9125a96c454a8060cf998a66edfaf90db;whatsapp-rust-%commit%'
+	[whatsapp-rust-sqlite-storage]='https://github.com/oxidezap/whatsapp-rust;5c78c7d9125a96c454a8060cf998a66edfaf90db;whatsapp-rust-%commit%/storages/sqlite-storage'
+	[whatsapp-rust-tokio-transport]='https://github.com/oxidezap/whatsapp-rust;5c78c7d9125a96c454a8060cf998a66edfaf90db;whatsapp-rust-%commit%/transports/tokio-transport'
+	[whatsapp-rust-ureq-http-client]='https://github.com/oxidezap/whatsapp-rust;5c78c7d9125a96c454a8060cf998a66edfaf90db;whatsapp-rust-%commit%/http_clients/ureq-client'
+	[winit]='https://github.com/crmne/winit;6da77fa582d4945fc5f0843e835cee8a963c1789;winit-%commit%'
 )
 
 LLVM_COMPAT=( {18..23} )
