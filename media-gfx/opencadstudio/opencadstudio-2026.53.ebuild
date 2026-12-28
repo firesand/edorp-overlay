@@ -24,12 +24,13 @@ LICENSE="GPL-3+"
 # Dependent crate licenses
 LICENSE+="
 	0BSD Apache-2.0 Apache-2.0-with-LLVM-exceptions BlueOak-1.0.0
-	Boost-1.0 BSD BSD-2 CC0-1.0 CDLA-Permissive-2.0 ISC LGPL-2.1+
-	LGPL-3+ MIT MIT-0 MPL-2.0 OFL-1.1 Unicode-3.0 Unlicense UoI-NCSA ZLIB
+	Boost-1.0 BSD BSD-2 CC0-1.0 CDLA-Permissive-2.0 GPL-3 IJG ISC
+	LGPL-2.1+ LGPL-3+ MIT MIT-0 MPL-2.0 OFL-1.1 Unicode-3.0 Unlicense
+	UoI-NCSA ZLIB
 "
-# The OpenCAD LISP & IDE plugin is GPL-3.0-only; every crate licence in its
-# own lockfile is already listed above
-LICENSE+=" lisp? ( GPL-3 )"
+# GPL-3 is upstream's own crates/ocs_plugin_api (GPL-3.0-only), which the
+# application always links. The OpenCAD LISP & IDE plugin has the same
+# licence, and its lockfile adds none that is not listed above.
 
 SLOT="0"
 # On by default: every bundle upstream publishes since 2026.49 carries the
@@ -65,10 +66,6 @@ QA_PRESTRIPPED="
 # lockfile that depends on ../../crates/ocs_plugin_api by path
 OCS_LISP_DIR="plugins/opencad-lisp-and-ide"
 OCS_LISP_VENDOR="${ECARGO_HOME}/gentoo-lisp"
-
-PATCHES=(
-	"${FILESDIR}/${PN}-2026.43-spellcheck-hunspell-dict-probe.patch"
-)
 
 src_unpack() {
 	git-r3_src_unpack
@@ -115,9 +112,11 @@ src_unpack() {
 		# cargo reads .cargo/config.toml from the current directory upwards
 		# before the one in ${CARGO_HOME}, so the builds that src_compile
 		# starts inside the plugin directory take their crates from the
-		# plugin's own vendor directory.
+		# plugin's own vendor directory. Append: upstream ships this file
+		# since 2026.53.
 		mkdir -p "${S}/${OCS_LISP_DIR}/.cargo" || die
-		cat > "${S}/${OCS_LISP_DIR}/.cargo/config.toml" <<-EOF || die
+		cat >> "${S}/${OCS_LISP_DIR}/.cargo/config.toml" <<-EOF || die
+
 			[source.gentoo]
 			directory = "${OCS_LISP_VENDOR}"
 		EOF
@@ -167,7 +166,7 @@ src_install() {
 
 		# The layout tools/stage-bundled.sh stages. plugin.toml goes in as
 		# it is: the rustc_version/acadrust_source match is only required
-		# of plugin API 4 to 13, and the plugin declares API 81 as of 2026.52.
+		# of plugin API 4 to 13, and the plugin declares API 108 as of 2026.53.
 		exeinto "${plugindir}"
 		newexe "${lisp_out}/libopencad_lisp.so" opencad.lisp_and_ide.so
 		doexe "${lisp_out}/opencad_lisp_ide"
@@ -178,7 +177,7 @@ src_install() {
 		dobin "${bin}"
 	fi
 
-	dodoc README.md
+	dodoc README.md THIRD_PARTY.md
 
 	# Upstream's metainfo references this desktop file id
 	newmenu packaging/OpenCADStudio.desktop io.github.HakanSeven12.OpenCadStudio.desktop
