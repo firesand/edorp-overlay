@@ -2722,3 +2722,67 @@ local `PORTAGE_TMPDIR`.
   PhotoCraft, arm64 builds.
 - Gates: `.github/tests` 8/8; the local lint gate exits 0 with no new finding against
   the starting tree; `nvcmp --newer` is empty after the baselines moved.
+
+## Upstream audit (2026-12-28)
+
+- Branch `claude/upstream-updates-2026-12-28`, cut from `main` = `559dfb7` (PR #56
+  merged). The watcher (nvchecker, run locally, all 51 entries) reported five deltas,
+  all bumped here. The manual entries had not moved: Unigine 1.1, kernelsmith HEAD
+  2026-10-27 without a tag, linuxmameui 404, asusctl 6.5.0, supergfxctl 5.2.7.
+  - `media-gfx/opencadstudio`: `2026.52` -> `2026.53` (tag `v2026.53` -> commit
+    `ee68090f`), `USE=lisp`.
+    - The hunspell patch is gone (also from `9999`): upstream now has the same two
+      checks (`cli_has_dictionary`, and `#` answers in `parse_cli_answer`).
+    - LICENSE gained `IJG` (`jpeg-encoder`, new through `ecw2tiff`), and `GPL-3` is
+      now unconditional: `crates/ocs_plugin_api` is GPL-3.0-only and the application
+      links it with or without the plugin. 2026.52 already had that gap.
+    - `assets/fonts/known_fonts.bin` (new, compiled in) holds letter widths only, no
+      outlines, so it adds no licence. Its notice in `THIRD_PARTY.md` wants the Hershey
+      acknowledgement to go along, so both ebuilds now install that file.
+    - Plugin API 81 -> 108; `stage-bundled.sh`, the installed file list (but for
+      `THIRD_PARTY.md`) and NEEDED of all three objects are unchanged. Both lockfiles
+      still pin the same `acadrust` (`48799489`) and `opencaddocument` (`1f567f0d`).
+      `cryoglyph` now comes from the iced fork. Highest `rust-version` is still
+      serial_test's 1.93.1.
+    - Upstream now ships `plugins/opencad-lisp-and-ide/.cargo/config.toml` (only
+      `RUST_TEST_THREADS` so far). `src_unpack` used to overwrite that path; it now
+      appends its `[source.gentoo]` table, in `9999` too. That is also why `--version`
+      says `+dirty`, as 2026.52 did for the patch and the new file.
+    - What was built: the image checked below came from the ebuild that still overwrote
+      that file. The appending version was unpacked (one `[source.gentoo]` table) and the
+      plugin library compiled offline with it, crates from `gentoo-lisp`; the lost key is
+      read only by `cargo test`. `THIRD_PARTY.md` was added by re-running the install phase
+      on the same build: every other file is byte-identical.
+    - `--serve` loads the plugin, the `entmake` request answers `"added":1` and lists
+      one Line; the `/nonexistent` control answers `Unknown command`. The GUI starts.
+    - TRAP: `opencad_lisp_ide` ignores `--help` and opens its window. Do not run it
+      outside the hidden session.
+  - `net-im/zapfast`: `0.22.2` -> `0.23.0` (856 crates, all matching Cargo.lock's
+    checksums; 48 git crates, of the seven repositories only winit `6da77fa5` and
+    whatsapp-rust `5c78c7d9` moved). The new crates (libcrux, hax-lib, ml-kem) are
+    Apache-2.0 or MIT, so LICENSE is unchanged; `crabgrind` in the lockfile is only for
+    `cfg(valgrind_ct_test)`. Same file list and NEEDED. 3568 tests pass, 0 fail,
+    29 ignored.
+  - `media-video/wolfcut`: `0.2.14` -> `0.2.15`. Same 53 files, 26 ELF objects, NEEDED,
+    glibc floor (2.35) and FFmpeg `60.62.62` ABI. The new `LICENSE-FREE.md` and
+    `LICENSE-COMMERCIAL.md` are offers beside the AGPL, which still applies, so LICENSE is
+    unchanged. MediaPipe BlazeFace (Apache-2.0) is compiled in. Both `system-ffmpeg`
+    settings start.
+  - `app-misc/claude-desktop`: `20.3155.1` -> `20.3155.2`. Same files, control file,
+    NEEDED and glibc floor (2.34) on amd64 and arm64; bundled Claude Code CLI still 2.1.358.
+  - `media-gfx/photon-studio`: `0.1.98` -> `0.1.99` (OSTree commit `1af03df7`). Same
+    files, ELF set and floors; only `app.asar` and the `photon` CLI changed.
+  - Checksums match the vendors' for Claude and Concat; Photon publishes none (the ETag
+    is the file's MD5 and matches).
+- Launched from the staged images in the hidden session: WolfCut, Photon Studio, ZapFast
+  (keyring error there, as before) and OpenCADStudio all draw their first window.
+  - TRAP: with an `XDG_RUNTIME_DIR` path of 78 characters KWin prints "Xwayland process
+    failed to start" (the 108-byte socket path limit; 76 works) and X11 applications hang on
+    a black screen while they still count as alive. A long test label was enough. The
+    launch script now uses a short runtime directory of its own.
+- Not tested: a real `emerge` of the five, Claude Desktop's window (the audit ran inside
+  it), WhatsApp pairing, a video export in Concat, OpenCADStudio's new commands,
+  `USE=-lisp`, a full build of `opencadstudio-9999`, arm64.
+- Gates: egencache and pkgcheck with the CI configuration exit 0 with the same findings
+  as untouched `main`; `.github/tests` 8/8; all 869 distfiles of the four Manifests match;
+  `nvcmp --newer` is empty with the new baselines.

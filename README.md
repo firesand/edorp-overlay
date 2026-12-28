@@ -161,23 +161,22 @@ local machine configuration do not belong in the overlay.
 - `app-emulation/winboat`: WinBoat 0.9.2 prebuilt Electron app that runs
   Windows apps on Linux via Docker/Podman + FreeRDP
   ([upstream](https://www.winboat.app/)).
-- `media-gfx/opencadstudio`: OpenCADStudio 2026.52, a Rust/iced 2D/3D CAD
+- `media-gfx/opencadstudio`: OpenCADStudio 2026.53, a Rust/iced 2D/3D CAD
   application with DWG/DXF support
   ([source](https://github.com/HakanSeven12/OpenCADStudio)). The ebuild builds
   from the pinned git tag; Cargo dependencies (crates.io plus git dependencies
-  on the iced, iced_aw, winit and cryoglyph forks and on opencaddocument,
-  opencadgraph, acadrust, ifccad and solidcore) are fetched and vendored in
-  `src_unpack` because upstream pins git revisions that the `CRATES` mechanism
-  cannot express. Requires Rust >= 1.93.1 and `~amd64`
+  on the iced, iced_aw and winit forks and on opencaddocument, opencadgraph,
+  acadrust, ifccad, open-bim-drawing, solidcore and ecw2tiff) are fetched and
+  vendored in `src_unpack` because upstream pins git revisions that the
+  `CRATES` mechanism cannot express. Requires Rust >= 1.93.1 and `~amd64`
   keywording (`metadata/package.accept_keywords/edorp-opencadstudio`). The
   `lisp` USE flag (on by default, as upstream's own bundles carry it since
   2026.49) also builds upstream's OpenCAD LISP & IDE plugin from its separate
   Cargo workspace under `plugins/`: AutoLISP-style scripting from the command
   line and the OCIDE editor. The application only looks for bundled plugins
   beside its own executable, so with the flag the real binary and the plugin
-  are installed in `/usr/lib64/opencadstudio/` and `/usr/bin/OpenCADStudio`
-  is a symlink to it; without the flag the binary goes to `/usr/bin` as
-  before.
+  are installed in `/usr/lib64/opencadstudio/` and `/usr/bin/OpenCADStudio` is
+  a symlink to it; without the flag the binary goes to `/usr/bin` as before.
 - `media-gfx/photocraft-ai`: PhotoCraft AI 0.24.6 beta 4
   (`v0.24.6-ai-beta.4.0.3`, packaged as `0.24.6_beta4_p0_p3`),
   an unofficial community fork of the Rust PhotoCraft image editor with AI
@@ -191,7 +190,7 @@ local machine configuration do not belong in the overlay.
   ebuild builds the `ai-main` branch of the
   [firesand fork](https://github.com/firesand/photocraft-ai), which adds
   OpenAI-compatible and ComfyUI image services. See the PhotoCraft AI section.
-- `media-gfx/photon-studio`: Photon Studio 0.1.98, Tenzen Studio's offline image
+- `media-gfx/photon-studio`: Photon Studio 0.1.99, Tenzen Studio's offline image
   editor with layers, retouching and PSD support
   ([upstream](https://tenzen.studio/photon/)). The ebuild extracts the pinned
   Linux x64 Flatpak release and launches its bundled Electron application
@@ -257,7 +256,7 @@ local machine configuration do not belong in the overlay.
   edges, served on loopback and read in a browser
   ([source](https://github.com/evan-steinhilb/md2hd)). No npm dependencies;
   needs `~amd64` keywording (`metadata/package.accept_keywords/edorp-md2hd`).
-- `net-im/zapfast`: ZapFast 0.22.2, an unofficial native WhatsApp client
+- `net-im/zapfast`: ZapFast 0.23.0, an unofficial native WhatsApp client
   built with Rust and egui ([source](https://github.com/crmne/zapfast)).
   Built from pinned Cargo and git sources; needs `~amd64` keywording
   (`metadata/package.accept_keywords/edorp-zapfast`). Using an unofficial
